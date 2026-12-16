@@ -69,6 +69,12 @@ footer{padding:22px 0;font-size:13px;color:var(--muted)}
 .tlist .ds{flex:1;font-size:14.5px;color:var(--muted)}
 .tlist .ar{flex:none;color:var(--teal);font-weight:600}
 @media(max-width:700px){.tlist a{flex-wrap:wrap;gap:2px 12px}.tlist .nm{width:auto;flex:1 1 100%}.tlist .ar{display:none}}
+.group h2.band-h{display:flex;align-items:baseline;gap:12px;margin:0;padding:12px 18px;border-radius:10px 10px 0 0;color:#fff;font-size:19px;max-width:860px}
+.group h2.band-h small{color:rgba(255,255,255,.8);white-space:nowrap}
+.g0 h2.band-h{background:#0f6e66}.g1 h2.band-h{background:#1f4f7a}.g2 h2.band-h{background:#a5481f}
+.g0 .tlist{border-top:3px solid #0f6e66}.g1 .tlist{border-top:3px solid #1f4f7a}.g2 .tlist{border-top:3px solid #a5481f}
+.g0 .tlist .ar{color:#0f6e66}.g1 .tlist .ar{color:#1f4f7a}.g2 .tlist .ar{color:#a5481f}
+.tlist{border-top:0}
 </style>
 </head>
 <body>
@@ -156,8 +162,8 @@ function render(){
     if(active !== 'All' && active !== a) return;
     var list = TOOLS.filter(function(x){ return x.g === a && (!term || (x.t + ' ' + x.d).toLowerCase().indexOf(term) > -1); });
     if(!list.length) return;
-    var sec = document.createElement('div'); sec.className = 'group';
-    var h = document.createElement('h2'); h.textContent = a;
+    var sec = document.createElement('div'); sec.className = 'group g' + GROUPS.indexOf(a);
+    var h = document.createElement('h2'); h.className = 'band-h'; h.textContent = a;
     var s = document.createElement('small'); s.textContent = list.length + (list.length > 1 ? ' tools' : ' tool'); h.appendChild(s);
     var grid = document.createElement('ul'); grid.className = 'tlist';
     list.forEach(function(x){ grid.appendChild(card(x)); shown++; });
