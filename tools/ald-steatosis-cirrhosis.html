@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/gate.js"></script>
+<meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alcohol-Associated Steatosis and Cirrhosis: Management Tool</title>
+<style>
+:root{--navy:#0f2a44;--teal:#0e7c86;--tl:#e6f4f5;--bg:#f4f6f9;--card:#fff;--line:#dde3ea;--txt:#1d2733;--mut:#5b6876;
+--g:#1f8a4c;--gl:#e7f5ec;--b:#2463b5;--bl:#e8f0fb;--a:#a86a12;--al:#fdf4e3;--r:#c0392b;--rl:#fbeaea;--n:#6b7785;--nl:#eef1f4;--p:#6b3fa0;--pl:#f2ecf9}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.45}
+header{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;padding:18px 22px}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;opacity:.85;font-size:13px}
+.toolbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.toolbar button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+.toolbar button:hover{background:rgba(255,255,255,.28)}
+main{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:18px;padding:18px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.step{background:var(--teal);color:#fff;border-radius:50%;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input[type=number],select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:14px;background:#fff;color:var(--txt)}
+input:focus,select:focus{outline:2px solid var(--tl);border-color:var(--teal)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:6px 0;cursor:pointer}
+.chk input{margin-top:3px}
+.hint{font-size:12px;color:var(--mut);margin-top:3px}
+.sub{font-size:12px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 2px}
+.hide{display:none}
+.banner{border-radius:10px;padding:14px 16px;margin-bottom:14px;border-left:6px solid var(--n);background:var(--nl)}
+.banner h3{margin:0 0 4px;font-size:17px}.banner p{margin:0;font-size:13.5px}
+.b-g{border-color:var(--g);background:var(--gl)}.b-b{border-color:var(--b);background:var(--bl)}
+.b-a{border-color:var(--a);background:var(--al)}.b-r{border-color:var(--r);background:var(--rl)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fbfcfd}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.tile .v{font-size:19px;font-weight:700;color:var(--navy);margin:2px 0}
+.tile .i{font-size:12.5px;color:var(--mut)}
+.tile.warn{border-color:#efc27a;background:var(--al)}.tile.bad{border-color:#e9a3a3;background:var(--rl)}.tile.ok{border-color:#9fd4b3;background:var(--gl)}
+.decide{border:2px solid var(--teal);background:var(--tl);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.decide .lbl{font-size:11.5px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.6px}
+.decide .txt{font-size:15.5px;font-weight:600;color:var(--navy);margin-top:3px}
+ol.path{margin:4px 0 0;padding-left:22px}ol.path li{margin:6px 0}
+.urg{color:var(--r);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+tr.grp td{background:var(--nl);font-weight:700;color:var(--navy);font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;padding:6px 8px}
+td ul{margin:0;padding-left:16px}td li{margin:2px 0}
+.pill{display:inline-block;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+.rec{background:var(--gl);color:var(--g);border:1px solid #9fd4b3}.con{background:var(--bl);color:var(--b);border:1px solid #a9c4ec}
+.cau{background:var(--al);color:var(--a);border:1px solid #efc27a}.no{background:var(--rl);color:var(--r);border:1px solid #e9a3a3}
+.na{background:var(--nl);color:var(--n);border:1px solid #cfd6dd}.done{background:#fff;color:var(--g);border:1px dashed var(--g)}
+.optname{font-weight:600;color:var(--navy);min-width:140px}
+.add{display:inline-block;font-size:10.5px;font-weight:700;color:var(--p);background:var(--pl);border:1px solid #d3c1ea;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.stages{display:flex;gap:4px;margin:4px 0 2px;flex-wrap:wrap}
+.stages div{flex:1;min-width:110px;text-align:center;padding:8px 6px;border-radius:6px;font-size:12.5px;background:var(--nl);color:var(--n);border:1px solid var(--line)}
+.stages div.on{background:var(--teal);color:#fff;font-weight:700;border-color:var(--teal)}
+.dose{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.dose div{border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.dose b{display:block;color:var(--navy)}.dose span{font-size:12.5px;color:var(--mut)}
+.empty{color:var(--mut);font-style:italic;font-size:13.5px}
+ul.plain{margin:4px 0 0;padding-left:18px}ul.plain li{margin:4px 0}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.refs{font-size:12.5px;color:var(--mut)}.refs ol{padding-left:18px}
+footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:var(--mut)}
+@media print{header .toolbar{display:none}main{grid-template-columns:1fr}.inputs{display:none}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Alcohol-Associated Steatosis &amp; Cirrhosis &mdash; Management Tool</h1>
+  <p>Stage the disease, then check each measure against the patient: abstinence, nutrition, vaccines, monitoring, hepatology referral, cirrhosis surveillance and transplant referral. Adults. Royal Care Liver Transplant Unit.</p>
+  <div class="toolbar"><a href="/" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 14px;border-radius:6px;font-size:13px;text-decoration:none">&larr; All tools</a><button onclick="resetAll()">Reset</button><button onclick="window.print()">Print / Save PDF</button></div>
+</header>
+
+<main>
+<section class="inputs">
+  <div class="card">
+    <h2><span class="step">1</span>Patient</h2>
+    <div class="row3">
+      <div><label for="age">Age (years)</label><input type="number" id="age" min="0" step="1"></div>
+      <div><label for="sex">Sex</label><select id="sex"><option value="">&mdash;</option><option value="m">Male</option><option value="f">Female</option></select></div>
+      <div><label for="wt">Weight (kg)</label><input type="number" id="wt" min="0" step="0.1"></div>
+    </div>
+    <div class="row">
+      <div><label for="ht">Height (cm)</label><input type="number" id="ht" min="0" step="0.1"></div>
+      <div><label class="chk" style="margin-top:30px"><input type="checkbox" id="dm"> Diabetes</label></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="hbv"> Hepatitis B (HBsAg positive)</label>
+    <label class="chk"><input type="checkbox" id="hcv"> Hepatitis C (viraemic)</label>
+    <label class="chk"><input type="checkbox" id="pnpla3"> PNPLA3 risk variant known</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span>Alcohol</h2>
+    <div class="row">
+      <div><label for="drinks">Current intake (standard drinks/day)</label><input type="number" id="drinks" min="0" step="0.5"></div>
+      <div><label for="abst">Abstinent for (months)</label><input type="number" id="abst" min="0" step="1"></div>
+    </div>
+    <div class="hint">1 standard drink = 14 g alcohol. Enter 0 drinks if abstinent.</div>
+    <label for="aud">Alcohol use disorder treatment</label>
+    <select id="aud"><option value="">&mdash;</option><option value="none">Not engaged</option><option value="ref">Referred</option><option value="eng">Engaged (psychosocial &plusmn; drug therapy)</option></select>
+    <label class="chk"><input type="checkbox" id="ah"> Recent-onset jaundice: possible alcohol-associated hepatitis</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">3</span>Stage</h2>
+    <label for="stage">Liver disease stage</label>
+    <select id="stage">
+      <option value="">&mdash; select &mdash;</option>
+      <option value="st">Steatosis (fatty liver)</option>
+      <option value="sh">Steatohepatitis (inflammation on biopsy)</option>
+      <option value="ac">Advanced fibrosis, not cirrhotic</option>
+      <option value="cc">Compensated cirrhosis</option>
+      <option value="dc">Decompensated cirrhosis</option>
+    </select>
+    <div class="sub">Decompensating events (ever)</div>
+    <label class="chk"><input type="checkbox" class="dec" id="dAsc"> Ascites</label>
+    <label class="chk"><input type="checkbox" class="dec" id="dVb"> Variceal bleeding</label>
+    <label class="chk"><input type="checkbox" class="dec" id="dHe"> Hepatic encephalopathy</label>
+    <div class="row">
+      <div><label for="lsm">Liver stiffness (kPa)</label><input type="number" id="lsm" min="0" step="0.1"></div>
+      <div><label for="plt">Platelets (&times;10&sup3;/&micro;L)</label><input type="number" id="plt" min="0" step="1"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">4</span>Liver tests</h2>
+    <div class="row">
+      <div><label for="alt">ALT (&times; ULN)</label><input type="number" id="alt" min="0" step="0.1"></div>
+      <div><label for="ast">AST (&times; ULN)</label><input type="number" id="ast" min="0" step="0.1"></div>
+    </div>
+    <div class="row">
+      <div><label for="alp">ALP (&times; ULN)</label><input type="number" id="alp" min="0" step="0.1"></div>
+      <div><label class="chk" style="margin-top:30px"><input type="checkbox" id="persist"> Persistently raised</label></div>
+    </div>
+    <div class="hint">Enter as multiples of the upper limit of normal (e.g. ALT 96 with ULN 40 = 2.4).</div>
+    <div class="row3">
+      <div><label for="bili">Bilirubin (mg/dL)</label><input type="number" id="bili" min="0" step="0.1"></div>
+      <div><label for="inr">INR</label><input type="number" id="inr" min="0" step="0.01"></div>
+      <div><label for="cr">Creatinine (mg/dL)</label><input type="number" id="cr" min="0" step="0.01"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">5</span>Prevention and surveillance</h2>
+    <div class="row">
+      <div><label for="hav">Hepatitis A immunity</label><select id="hav"><option value="">Unknown</option><option value="imm">Immune / vaccinated</option><option value="no">Not immune</option></select></div>
+      <div><label for="hbi">Hepatitis B immunity</label><select id="hbi"><option value="">Unknown</option><option value="imm">Immune / vaccinated</option><option value="no">Not immune</option></select></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="pneu"> Pneumococcal vaccine given</label>
+    <label class="chk"><input type="checkbox" id="flu"> Influenza vaccine this season</label>
+    <div class="row">
+      <div><label for="usM">Last liver ultrasound (months ago)</label><input type="number" id="usM" min="0" step="1"></div>
+      <div><label for="ogd">Endoscopy</label><select id="ogd"><option value="">Not done</option><option value="nv">No varices</option><option value="sv">Small varices</option><option value="lv">Medium / large varices</option></select></div>
+    </div>
+    <label for="bb">Beta-blocker</label>
+    <select id="bb"><option value="">&mdash;</option><option value="no">None</option><option value="carv">Carvedilol</option><option value="nsbb">Propranolol / nadolol</option></select>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">6</span>Nutrition and other medicines</h2>
+    <label for="kcal">Estimated intake (kcal/day)</label><input type="number" id="kcal" min="0" step="10">
+    <label class="chk"><input type="checkbox" id="oralFail"> Cannot meet requirements orally</label>
+    <div class="sub">Taking any of these?</div>
+    <label class="chk"><input type="checkbox" class="nob" id="nMeta"> Metadoxine</label>
+    <label class="chk"><input type="checkbox" class="nob" id="nSil"> Silymarin (milk thistle)</label>
+    <label class="chk"><input type="checkbox" class="nob" id="nSam"> S-adenosylmethionine</label>
+    <label class="chk"><input type="checkbox" class="nob" id="nCol"> Colchicine / propylthiouracil</label>
+  </div>
+</section>
+
+<section>
+  <div id="banner" class="banner"><h3>Select the stage</h3><p>Results update as you enter each value.</p></div>
+  <div class="card" style="padding:10px 14px"><div class="stages" id="stages">
+    <div data-s="st">Steatosis</div><div data-s="sh">Steatohepatitis</div><div data-s="ac">Advanced fibrosis</div><div data-s="cc">Compensated cirrhosis</div><div data-s="dc">Decompensated</div>
+  </div></div>
+  <div id="decide" class="decide hide"><div class="lbl">Decision point</div><div class="txt" id="decideTxt"></div></div>
+
+  <div class="card"><h2>Snapshot</h2><div class="tiles" id="tiles"></div></div>
+
+  <div class="card"><h2>Plan for this visit</h2><div id="path"><p class="empty">Select the stage.</p></div></div>
+
+  <div class="card">
+    <h2>Every measure checked against this patient</h2>
+    <div class="legend"><span class="pill rec">Recommended</span><span class="pill done">Done</span><span class="pill con">Consider</span><span class="pill cau">Caution</span><span class="pill no">Not suitable / stop</span><span class="pill na">Not indicated</span><span class="add">ADDED</span><span class="hint" style="margin:0">= standard practice beyond this article</span></div>
+    <table><thead><tr><th>Measure</th><th>Status</th><th>Why</th></tr></thead><tbody id="matrix"></tbody></table>
+  </div>
+
+  <div class="card"><h2>Nutrition targets</h2><div id="doses"></div></div>
+
+  <div class="card"><h2>Outlook to discuss with the patient</h2><div id="prog"></div></div>
+
+  <div class="card refs">
+    <h2>References</h2>
+    <ol>
+      <li>Friedman SL, Lee BP. Management of alcohol-associated steatosis and alcohol-associated cirrhosis. UpToDate (topic last updated Jun 30, 2026; literature review current through Nov 2026).</li>
+      <li>European Association for the Study of the Liver. EASL Clinical Practice Guidelines: Management of alcohol-related liver disease. J Hepatol 2018;69:154.</li>
+      <li>Jophlin LL, Singal AK, Bataller R, et al. ACG Clinical Guideline: Alcohol-Associated Liver Disease. Am J Gastroenterol 2024;119:30.</li>
+      <li>Alvarez MA, Cirera I, Sol&agrave; R, et al. Long-term clinical course of decompensated alcoholic cirrhosis: a prospective study of 165 patients. J Clin Gastroenterol 2011;45:906.</li>
+      <li>Jepsen P, Ott P, Andersen PK, et al. Clinical course of alcoholic liver cirrhosis: a Danish population-based cohort study. Hepatology 2010;51:1675.</li>
+      <li>de Franchis R, Bosch J, Garcia-Tsao G, et al. Baveno VII &ndash; Renewing consensus in portal hypertension. J Hepatol 2022;76:959. (Source of the items marked ADDED for portal hypertension.)</li>
+    </ol>
+    <p>Decision support only. Items marked ADDED (CSPH rules, carvedilol, 6-monthly HCC ultrasound, MELD &ge;15 referral) are not in the UpToDate topic, which refers these to separate topics; they follow standard guidance. Adjust to your unit protocol.</p>
+  </div>
+</section>
+</main>
+<footer>Alcohol-Associated Steatosis &amp; Cirrhosis Management Tool &middot; single-file, works offline &middot; Royal Care Liver Transplant Unit, Coimbatore</footer>
+
+<script>
+const $id=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat($id(id).value);return isFinite(x)?x:NaN};
+const val=id=>$id(id).value;
+const on=id=>$id(id).checked;
+const ok=x=>isFinite(x);
+const f=(x,d=1)=>ok(x)?String(+x.toFixed(d)):'&ndash;';
+const PILL={rec:'Recommended',done:'Done',con:'Consider',cau:'Caution',no:'Not suitable',na:'Not indicated'};
+const ADD='<span class="add">ADDED</span>';
+
+function meld(b,i,c){
+  if(!ok(b)||!ok(i)||!ok(c)) return NaN;
+  b=Math.max(b,1); i=Math.max(i,1); c=Math.min(Math.max(c,1),4);
+  return Math.min(40,Math.max(6,Math.round(10*(0.957*Math.log(c)+0.378*Math.log(b)+1.12*Math.log(i)+0.643))));
+}
+
+function state(){
+  const s={};
+  ['age','wt','ht','drinks','abst','lsm','plt','alt','ast','alp','bili','inr','cr','usM','kcal'].forEach(k=>s[k]=num(k));
+  ['dm','hbv','hcv','pnpla3','ah','dAsc','dVb','dHe','persist','pneu','flu','oralFail','nMeta','nSil','nSam','nCol'].forEach(k=>s[k]=on(k));
+  ['sex','aud','stage','hav','hbi','ogd','bb'].forEach(k=>s[k]=val(k));
+  s.bmi = ok(s.wt)&&ok(s.ht)&&s.ht>0 ? s.wt/((s.ht/100)**2) : NaN;
+  s.grams = ok(s.drinks)?s.drinks*14:NaN;
+  s.riskThr = s.sex==='f'?20:s.sex==='m'?30:NaN;
+  s.drinking = ok(s.drinks)&&s.drinks>0;
+  s.abstinent = ok(s.drinks)&&s.drinks===0;
+  s.decEv = s.dAsc||s.dVb||s.dHe;
+  // stage, upgraded by events
+  s.st = s.decEv ? 'dc' : s.stage;
+  s.stageUp = s.decEv && s.stage && s.stage!=='dc';
+  s.cirr = s.st==='cc'||s.st==='dc';
+  s.meld = meld(s.bili,s.inr,s.cr);
+  s.hepRef = (ok(s.alt)&&s.alt>=2)||(ok(s.ast)&&s.ast>=2)||(ok(s.alp)&&s.alp>=1.5);
+  // progression risk factors
+  s.rf=[];
+  if(s.drinking) s.rf.push('continued drinking');
+  if(s.hbv) s.rf.push('hepatitis B'); if(s.hcv) s.rf.push('hepatitis C');
+  if(ok(s.bmi)&&s.bmi>=30) s.rf.push('obesity (BMI '+f(s.bmi,1)+')'); else if(ok(s.bmi)&&s.bmi>=25) s.rf.push('BMI '+f(s.bmi,1)+' (obese by Asian cut-off)');
+  if(s.dm) s.rf.push('diabetes');
+  if(s.sex==='f') s.rf.push('female sex');
+  if(ok(s.age)&&s.age>=50) s.rf.push('older age');
+  if(s.stage==='sh') s.rf.push('steatohepatitis on biopsy');
+  if(s.pnpla3) s.rf.push('PNPLA3 variant');
+  // CSPH (Baveno VII)
+  s.csph=null;
+  if(s.st==='cc'||s.st==='ac'){
+    if(ok(s.lsm)&&ok(s.plt)&&s.lsm<=15&&s.plt>=150) s.csph='out';
+    else if(ok(s.lsm)&&s.lsm>=25) s.csph='in';
+    else if(ok(s.lsm)&&ok(s.plt)) s.csph='grey';
+  }
+  s.skipOGD = ok(s.lsm)&&ok(s.plt)&&s.lsm<20&&s.plt>150;
+  return s;
+}
+
+function tile(k,v,i,c=''){return `<div class="tile ${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="i">${i}</div></div>`;}
+function renderTiles(s){
+  let h='';
+  if(ok(s.drinks)){
+    const hi=ok(s.riskThr)&&s.grams>=s.riskThr;
+    h+=tile('Alcohol',s.drinking?f(s.grams,0)+' g/day':'Abstinent',s.drinking?(ok(s.riskThr)?(hi?'&ge;'+s.riskThr+' g/day: raised cirrhosis risk':'Below the '+s.riskThr+' g/day risk level, but abstinence is still the goal'):'Select sex for the risk threshold'):(ok(s.abst)?f(s.abst,0)+' months':''),s.drinking?'bad':'ok');
+  }
+  h+=tile('Progression risk factors',s.rf.length,s.rf.length?s.rf.join(', '):'None entered',s.rf.length>=3?'bad':s.rf.length?'warn':'ok');
+  if(ok(s.meld)) h+=tile('MELD (original)',s.meld,s.meld>=15?'&ge;15: transplant referral range '+ADD:'',s.meld>=15?'bad':s.meld>=10?'warn':'ok');
+  if(ok(s.lsm)) h+=tile('Liver stiffness',f(s.lsm,1)+' kPa',(s.csph==='out'?'CSPH ruled out (with platelets &ge;150)':s.csph==='in'?'&ge;25: CSPH ruled in':s.csph==='grey'?'Grey zone for CSPH':'')+(s.drinking||(ok(s.ast)&&s.ast>=2)?'. Active drinking or high AST can overestimate stiffness':''),s.csph==='in'?'bad':s.csph==='grey'?'warn':s.csph==='out'?'ok':'');
+  if(ok(s.alt)||ok(s.ast)||ok(s.alp)) h+=tile('Liver enzymes',s.hepRef?'Above threshold':'Below threshold','Hepatology referral if persistently ALT/AST &ge;2&times; or ALP &ge;1.5&times; ULN',s.hepRef?'warn':'ok');
+  if(ok(s.bmi)) h+=tile('BMI',f(s.bmi,1),s.bmi>=30?'Obese':s.bmi>=25?'Obese by Asian cut-off (&ge;25)':s.bmi<18.5?'Underweight: malnutrition risk':'',s.bmi>=25||s.bmi<18.5?'warn':'');
+  $id('tiles').innerHTML=h||'<p class="empty">Enter details to see the snapshot.</p>';
+}
+
+function renderBanner(s){
+  document.querySelectorAll('#stages div').forEach(d=>d.classList.toggle('on',d.dataset.s===s.st));
+  const B=$id('banner');
+  const T={
+    st:['b-g','Alcohol-associated steatosis','Abstinence reverses fat quickly (improved or cleared in all patients by 6 weeks in one CT study). 8&ndash;20% progress to cirrhosis if drinking continues.'],
+    sh:['b-b','Alcohol-associated steatohepatitis','Inflammation on histology is itself a risk factor for progression. Abstinence is the treatment.'],
+    ac:['b-a','Advanced fibrosis without cirrhosis','Abstinence can improve fibrosis. Assess for portal hypertension and follow closely.'],
+    cc:['b-a','Compensated alcohol-associated cirrhosis','Manage as cirrhosis of any cause: HCC surveillance, portal hypertension screening, infection vigilance. Decompensation risk about 25% at 1 year and 50% at 5 years.'],
+    dc:['b-r','Decompensated alcohol-associated cirrhosis','Refer for liver transplant evaluation if abstinent; abstinence is required for listing at most centres.']
+  };
+  if(s.ah){B.className='banner b-r';B.innerHTML='<h3>Possible alcohol-associated hepatitis</h3><p>Recent-onset jaundice: assess and treat as acute alcohol-associated hepatitis first (use the <a href="/tools/alcohol-associated-hepatitis.html">alcohol-associated hepatitis tool</a>).</p>';}
+  else if(s.st&&T[s.st]){const t=T[s.st];B.className='banner '+t[0];B.innerHTML=`<h3>${t[1]}</h3><p>${t[2]}${s.stageUp?' <b>Stage raised to decompensated because of a decompensating event.</b>':''}</p>`;}
+  else {B.className='banner';B.innerHTML='<h3>Select the stage</h3><p>Results update as you enter each value.</p>';}
+
+  let d='';
+  if(s.st==='dc'){
+    const ev=[s.dAsc&&'ascites',s.dVb&&'variceal bleed',s.dHe&&'encephalopathy'].filter(Boolean).join(', ')||'decompensated';
+    if(s.abstinent) d=`Decompensated (${ev}) + abstinent${ok(s.abst)?' '+f(s.abst,0)+' mo':''}: refer for liver transplant evaluation`;
+    else if(s.drinking) d=`Decompensated (${ev}) + still drinking: AUD treatment now; abstinence needed for listing at most centres`;
+    else d=`Decompensated (${ev}): enter alcohol status to decide on transplant referral`;
+  } else if(s.st==='cc'){
+    if(s.csph==='in') d=`Compensated cirrhosis + LSM ${f(s.lsm,1)} kPa (&ge;25): CSPH present, start carvedilol to prevent decompensation ${ADD}`;
+    else if(s.csph==='out') d=`Compensated cirrhosis + LSM ${f(s.lsm,1)} &le;15 and platelets ${f(s.plt,0)} &ge;150: CSPH ruled out ${ADD}`;
+    else if(ok(s.meld)&&s.meld>=15) d=`Compensated cirrhosis + MELD ${s.meld} (&ge;15): transplant referral range ${ADD}`;
+    else d='Compensated cirrhosis: abstinence, HCC surveillance and portal hypertension assessment';
+  } else if(s.st){
+    if(s.hepRef&&s.persist&&s.abstinent) d='Enzymes persistently above threshold despite abstinence: hepatology referral to look for coexisting liver disease';
+    else if(s.drinking) d=`${f(s.grams,0)} g/day alcohol + ${s.st==='st'?'steatosis':s.st==='sh'?'steatohepatitis':'advanced fibrosis'}: abstinence is the treatment`;
+  }
+  if(d&&!s.ah){$id('decide').classList.remove('hide');$id('decideTxt').innerHTML=d;} else $id('decide').classList.add('hide');
+}
+
+function renderPath(s){
+  if(!s.st){$id('path').innerHTML='<p class="empty">Select the stage.</p>';return;}
+  const L=[];
+  if(s.ah) L.push('<span class="urg">Assess for alcohol-associated hepatitis first</span> (severity scores, infection screen).');
+  L.push(s.drinking?'<b>Stop alcohol</b> and refer for alcohol use disorder treatment'+(s.aud==='eng'?' (already engaged: reinforce)':'')+'.':s.abstinent?'<b>Maintain abstinence</b>'+(s.aud!=='eng'?'; offer AUD support to prevent relapse':'')+'.':'<b>Record alcohol intake</b> and refer for AUD treatment.');
+  L.push('<b>Nutrition</b>: several meals a day including breakfast and a late-evening snack; targets below.');
+  const vx=[]; if(s.hav!=='imm') vx.push('hepatitis A'+(s.hav===''?' (check immunity)':'')); if(s.hbi!=='imm') vx.push('hepatitis B'+(s.hbi===''?' (check immunity)':'')); if(!s.pneu) vx.push('pneumococcal'); if(!s.flu) vx.push('influenza');
+  if(vx.length) L.push('<b>Vaccines</b>: '+vx.join(', ')+'.');
+  if(s.hbv||s.hcv) L.push('<b>Treat coexisting viral hepatitis</b> ('+[s.hbv&&'HBV',s.hcv&&'HCV'].filter(Boolean).join(', ')+'): a progression risk factor.');
+  if(s.hepRef) L.push('<b>Hepatology consultation</b>'+(s.persist?'':' if enzymes stay at this level')+(s.abstinent?': raised despite abstinence suggests coexisting liver disease.':'.'));
+  if(s.cirr){
+    L.push('<b>HCC surveillance</b>: ultrasound &plusmn; AFP every 6 months'+ADD+(ok(s.usM)?(s.usM>=6?' &middot; <span class="urg">due now ('+f(s.usM,0)+' months)</span>':' &middot; next in '+f(6-s.usM,0)+' months'):'')+'.');
+    if(s.st==='cc'){
+      if(s.csph==='in') L.push('<b>CSPH ruled in</b> (LSM &ge;25): carvedilol to prevent decompensation'+ADD+(s.bb==='carv'?' (on it)':'')+'.');
+      else if(s.csph==='out') L.push('<b>CSPH ruled out</b>: no screening endoscopy; repeat stiffness and platelets yearly'+ADD+'.');
+      else if(s.csph==='grey') L.push('<b>CSPH grey zone</b>: '+(s.skipOGD?'LSM &lt;20 and platelets &gt;150, endoscopy can be avoided':'screening endoscopy (or HVPG)')+ADD+'.');
+      else L.push('<b>Assess for clinically significant portal hypertension</b>: liver stiffness and platelets, or endoscopy.');
+    }
+    if(s.st==='dc') L.push('<b>Manage each complication</b> (ascites, varices, encephalopathy) as for cirrhosis of any cause.');
+    L.push('<b>Infection vigilance</b>: low threshold to investigate fever, confusion or decline.');
+  }
+  if(s.st==='dc'||(ok(s.meld)&&s.meld>=15)) L.push(s.drinking?'<b>Transplant</b>: AUD treatment first; abstinence required for listing at most centres.':'<b>Refer to a liver transplant centre</b> for evaluation.');
+  if(s.nMeta||s.nSil||s.nSam||s.nCol) L.push('<b>Stop</b> '+[s.nMeta&&'metadoxine',s.nSil&&'silymarin',s.nSam&&'SAMe',s.nCol&&'colchicine / PTU'].filter(Boolean).join(', ')+': no proven benefit.');
+  L.push('<b>Monitor every 3 months</b>: symptoms (jaundice, abdominal pain or swelling), ALT, AST, GGT, ALP, bilirubin and platelets.');
+  $id('path').innerHTML='<ol class="path">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+}
+
+function rows(s){
+  const O=[];const add=(g,n,st,w)=>O.push({g,n,st,w});
+  if(!s.st){add('All patients','Management','na',['Select the stage']);return O;}
+  // all
+  add('All patients','Abstinence + AUD treatment',s.drinking?'rec':s.abstinent?'done':'rec',[
+    s.drinking?'<b>Drinking '+f(s.grams,0)+' g/day</b>: the main driver of progression':s.abstinent?'Abstinent'+(ok(s.abst)?' '+f(s.abst,0)+' months':'')+': keep it up':'Establish intake',
+    s.st==='st'?'Steatosis improves within weeks of stopping':s.cirr?'In cirrhosis, abstinence lowers portal pressure, improves fibrosis and survival':'Abstinence can halt and reverse fibrosis',
+    s.aud==='eng'?'Engaged in AUD treatment':s.aud==='ref'?'Referred: confirm engagement':'Refer for psychosocial &plusmn; drug therapy for AUD']);
+  add('All patients','Nutrition',s.oralFail||(ok(s.kcal)&&ok(s.wt)&&s.kcal<35*s.wt)?'rec':'con',[
+    '35 kcal/kg/day and protein 1.2&ndash;1.5 g/kg/day, as several meals including breakfast and a late-evening snack',
+    s.oralFail?'<b>Cannot meet needs orally</b>: oral supplements first, then nasogastric or nasoduodenal feeding':'If diet falls short: oral nutritional supplements, then tube feeding',
+    'Assess for protein-calorie malnutrition and vitamin, mineral and trace-element deficiency',
+    ok(s.kcal)&&ok(s.wt)?'Current intake '+f(s.kcal/s.wt,1)+' kcal/kg/day':'']);
+  add('All patients','Hepatitis A vaccine',s.hav==='imm'?'done':s.hav==='no'?'rec':'con',[s.hav==='imm'?'Immune':s.hav==='no'?'Not immune: vaccinate':'Check serology; vaccinate if not immune']);
+  add('All patients','Hepatitis B vaccine',s.hbv?'na':s.hbi==='imm'?'done':s.hbi==='no'?'rec':'con',[s.hbv?'HBsAg positive: not applicable':s.hbi==='imm'?'Immune':s.hbi==='no'?'Not immune: vaccinate':'Check serology; vaccinate if not immune']);
+  add('All patients','Pneumococcal + routine vaccines (influenza)',s.pneu&&s.flu?'done':'rec',[[!s.pneu&&'Pneumococcal due',!s.flu&&'Influenza due'].filter(Boolean).join('; ')||'Up to date']);
+  add('All patients','Monitoring every 3 months','rec',['Symptoms of progression; ALT, AST, GGT, ALP, bilirubin, platelets']);
+  add('All patients','Hepatology consultation',s.hepRef&&s.persist?'rec':s.hepRef?'con':s.cirr?'con':'na',[
+    s.hepRef?'Enzymes above threshold (ALT/AST &ge;2&times; or ALP &ge;1.5&times; ULN)'+(s.persist?': persistent, refer':': refer if persistent'):'Threshold: persistently ALT/AST &ge;2&times; or ALP &ge;1.5&times; ULN',
+    s.hepRef&&s.abstinent?'<b>Raised despite abstinence</b>: look for coexisting liver disease':'',
+    s.cirr&&!s.hepRef?'Cirrhosis: hepatology follow-up is usual':''].filter(Boolean));
+  if(s.hbv||s.hcv) add('All patients','Coexisting viral hepatitis','rec',['Treat '+[s.hbv&&'HBV',s.hcv&&'HCV'].filter(Boolean).join(' and ')+': speeds progression of alcohol-associated disease']);
+  if((ok(s.bmi)&&s.bmi>=25)||s.dm) add('All patients','Metabolic risk factors','con',[[ok(s.bmi)&&s.bmi>=25&&'Weight ('+(s.bmi>=30?'obese':'obese by Asian cut-off')+')',s.dm&&'diabetes'].filter(Boolean).join(' and ')+': both add to progression risk; manage alongside abstinence']);
+
+  // cirrhosis
+  if(s.cirr||s.st==='ac'){
+    add('Cirrhosis','HCC surveillance',s.cirr?(ok(s.usM)&&s.usM<6?'done':'rec'):'con',[
+      s.cirr?'Ultrasound &plusmn; AFP every 6 months '+ADD:'Advanced fibrosis: discuss surveillance per unit protocol',
+      ok(s.usM)?(s.usM>=6?'<b>Due now</b>: last scan '+f(s.usM,0)+' months ago':'Last scan '+f(s.usM,0)+' months ago'):'Record date of last ultrasound']);
+    if(s.st!=='dc'){
+      let st='rec',w=[];
+      if(s.csph==='out'){st='na';w=['LSM &le;15 kPa and platelets &ge;150: CSPH ruled out '+ADD,'Repeat stiffness and platelets yearly'];}
+      else if(s.csph==='in'){st='rec';w=['LSM &ge;25 kPa: CSPH ruled in '+ADD,s.bb==='carv'?'On carvedilol':s.bb==='nsbb'?'On propranolol / nadolol':'<b>Start a non-selective beta-blocker (carvedilol preferred)</b> to prevent decompensation; endoscopy only if it cannot be used'];}
+      else if(s.csph==='grey'){st='con';w=['LSM between thresholds: CSPH uncertain '+ADD,s.skipOGD?'LSM &lt;20 and platelets &gt;150: screening endoscopy can be avoided':'Screening endoscopy (or HVPG) to look for varices'];}
+      else w=['Assess risk of clinically significant portal hypertension: liver stiffness + platelets, or endoscopy'];
+      if(s.ogd==='lv') {st='rec';w.push('<b>Medium/large varices</b>: primary prophylaxis (beta-blocker or band ligation)');}
+      else if(s.ogd==='sv') w.push('Small varices: beta-blocker if CSPH or red signs');
+      if(s.drinking) w.push('Stiffness may be overestimated while drinking or with high AST');
+      add('Cirrhosis','Portal hypertension / varices',st,w);
+    }
+    if(s.cirr) add('Cirrhosis','Infection vigilance','rec',['Higher infection risk in cirrhosis, especially with alcohol-associated hepatitis']);
+  }
+  // transplant
+  {
+    let st='na',w=[];
+    if(s.st==='dc'){
+      if(s.abstinent){st='rec';w=['Decompensated + abstinent: refer for transplant evaluation'];}
+      else if(s.drinking){st='cau';w=['Still drinking: AUD treatment first; abstinence is required for listing at most centres','Early-transplant programmes with integrated addiction treatment exist; follow unit policy'];}
+      else {st='con';w=['Decompensated: refer once alcohol status is confirmed'];}
+      w.push('Then manage each complication as for any cirrhosis');
+    } else if(s.st==='cc'&&ok(s.meld)&&s.meld>=15){st='con';w=['MELD '+s.meld+' &ge;15 '+ADD+': consider referral even before decompensation'];}
+    else w=[s.cirr?'Compensated: refer at first decompensation':'Not cirrhotic'];
+    add('Transplant','Liver transplant referral',st,w);
+    if(s.st==='dc') add('Transplant','Palliative care','con',['Discuss if not a transplant candidate (end-stage liver disease)']);
+  }
+  // no benefit
+  const nb=[s.nMeta&&'metadoxine',s.nSil&&'silymarin',s.nSam&&'S-adenosylmethionine',s.nCol&&'colchicine / propylthiouracil'].filter(Boolean);
+  add('No proven benefit','Metadoxine, silymarin, SAMe, colchicine, PTU','no',[nb.length?'<b>Stop</b>: '+nb.join(', '):'Do not start','None has shown efficacy in ALD']);
+  return O;
+}
+function renderMatrix(s){
+  const O=rows(s);let h='',g='';
+  O.forEach(o=>{if(o.g!==g){g=o.g;h+=`<tr class="grp"><td colspan="3">${g}</td></tr>`;}
+    h+=`<tr><td class="optname">${o.n}</td><td><span class="pill ${o.st}">${PILL[o.st]}</span></td><td><ul>${o.w.filter(Boolean).map(x=>'<li>'+x+'</li>').join('')}</ul></td></tr>`;});
+  $id('matrix').innerHTML=h;
+}
+
+function renderDoses(s){
+  if(!ok(s.wt)){$id('doses').innerHTML='<p class="empty">Enter weight.</p>';return;}
+  let h='<div class="dose">';
+  h+=`<div><b>${f(35*s.wt,0)} kcal/day</b><span>35 kcal/kg/day${s.st==='dc'&&s.dAsc?' &middot; with ascites, consider dry weight':''}</span></div>`;
+  h+=`<div><b>Protein ${f(1.2*s.wt,0)}&ndash;${f(1.5*s.wt,0)} g/day</b><span>1.2&ndash;1.5 g/kg/day</span></div>`;
+  h+=`<div><b>Meal pattern</b><span>Several meals including breakfast and a late-evening snack</span></div>`;
+  if(ok(s.kcal)) h+=`<div><b>Gap ${f(35*s.wt-s.kcal,0)} kcal/day</b><span>${s.kcal>=35*s.wt?'Meeting target':'Below target: oral supplements, then tube feeding if needed'}</span></div>`;
+  h+='</div>';
+  $id('doses').innerHTML=h;
+}
+
+function renderProg(s){
+  if(!s.st){$id('prog').innerHTML='<p class="empty">Select the stage.</p>';return;}
+  const L=[];
+  if(s.st==='st'||s.st==='sh'){
+    L.push('8&ndash;20% of people with alcohol-associated steatosis eventually develop cirrhosis; continued drinking is the main driver.');
+    L.push('Steatosis alone has not raised overall mortality but has raised liver-related deaths (36% vs 7% for MASLD over a median 9 years in one study).');
+  }
+  if(s.st==='ac') L.push('Severe fibrosis on biopsy carried 45% 10-year mortality vs 0% with none or mild fibrosis.');
+  if(s.cirr){
+    L.push('In alcohol-associated cirrhosis, ascites, variceal bleeding or encephalopathy develop in about 25% by 1 year and 50% by 5 years.');
+    L.push('Survival at 1, 5 and 10 years: 95%, 61%, 31% with abstinence vs 63%, 36%, 11% with continued drinking (decompensated cohort).');
+  }
+  if(s.st==='dc') L.push('10-year mortality 47% with decompensated cirrhosis vs 16% without cirrhosis (national registry).');
+  L.push('Liver disease causes about 45% of deaths in people with ALD.');
+  $id('prog').innerHTML='<ul class="plain">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+}
+
+function render(){const s=state();renderTiles(s);renderBanner(s);renderPath(s);renderMatrix(s);renderDoses(s);renderProg(s);}
+function resetAll(){
+  document.querySelectorAll('input[type=number]').forEach(i=>i.value='');
+  document.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);
+  document.querySelectorAll('select').forEach(x=>x.selectedIndex=0);
+  render();window.scrollTo(0,0);
+}
+document.addEventListener('input',render);document.addEventListener('change',render);
+render();
+</script>
+</body>
+</html>

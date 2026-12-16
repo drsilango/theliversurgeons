@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/gate.js"></script>
+<meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced HCC: Systemic Therapy Selection Tool</title>
+<style>
+:root{--navy:#0f2a44;--teal:#0e7c86;--tl:#e6f4f5;--bg:#f4f6f9;--card:#fff;--line:#dde3ea;--txt:#1d2733;--mut:#5b6876;
+--g:#1f8a4c;--gl:#e7f5ec;--b:#2463b5;--bl:#e8f0fb;--a:#a86a12;--al:#fdf4e3;--r:#c0392b;--rl:#fbeaea;--n:#6b7785;--nl:#eef1f4;--p:#6b3fa0;--pl:#f2ecf9}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.45}
+header{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;padding:18px 22px}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;opacity:.85;font-size:13px}
+.toolbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.toolbar button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+.toolbar button:hover{background:rgba(255,255,255,.28)}
+main{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:18px;padding:18px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.step{background:var(--teal);color:#fff;border-radius:50%;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input[type=number],select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:14px;background:#fff;color:var(--txt)}
+input:focus,select:focus{outline:2px solid var(--tl);border-color:var(--teal)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:6px 0;cursor:pointer}
+.chk input{margin-top:3px}
+.hint{font-size:12px;color:var(--mut);margin-top:3px}
+.sub{font-size:12px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 2px}
+.hide{display:none}
+.banner{border-radius:10px;padding:14px 16px;margin-bottom:14px;border-left:6px solid var(--n);background:var(--nl)}
+.banner h3{margin:0 0 4px;font-size:17px}.banner p{margin:0;font-size:13.5px}
+.b-g{border-color:var(--g);background:var(--gl)}.b-b{border-color:var(--b);background:var(--bl)}
+.b-a{border-color:var(--a);background:var(--al)}.b-r{border-color:var(--r);background:var(--rl)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fbfcfd}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.tile .v{font-size:19px;font-weight:700;color:var(--navy);margin:2px 0}
+.tile .i{font-size:12.5px;color:var(--mut)}
+.tile.warn{border-color:#efc27a;background:var(--al)}.tile.bad{border-color:#e9a3a3;background:var(--rl)}.tile.ok{border-color:#9fd4b3;background:var(--gl)}
+.decide{border:2px solid var(--teal);background:var(--tl);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.decide .lbl{font-size:11.5px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.6px}
+.decide .txt{font-size:15.5px;font-weight:600;color:var(--navy);margin-top:3px}
+ol.path{margin:4px 0 0;padding-left:22px}ol.path li{margin:6px 0}
+.urg{color:var(--r);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+tr.grp td{background:var(--nl);font-weight:700;color:var(--navy);font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;padding:6px 8px}
+tr.top td{background:#f3faf6}
+td ul{margin:0;padding-left:16px}td li{margin:2px 0}
+.pill{display:inline-block;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+.pref{background:var(--g);color:#fff;border:1px solid var(--g)}
+.rec{background:var(--gl);color:var(--g);border:1px solid #9fd4b3}.con{background:var(--bl);color:var(--b);border:1px solid #a9c4ec}
+.cau{background:var(--al);color:var(--a);border:1px solid #efc27a}.no{background:var(--rl);color:var(--r);border:1px solid #e9a3a3}
+.na{background:var(--nl);color:var(--n);border:1px solid #cfd6dd}.wait{background:#fff;color:var(--a);border:1px dashed var(--a)}
+.optname{font-weight:600;color:var(--navy);min-width:150px}
+.optname small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.add{display:inline-block;font-size:10.5px;font-weight:700;color:var(--p);background:var(--pl);border:1px solid #d3c1ea;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.dose{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.dose div{border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.dose b{display:block;color:var(--navy)}.dose span{font-size:12.5px;color:var(--mut)}
+.empty{color:var(--mut);font-style:italic;font-size:13.5px}
+ul.plain{margin:4px 0 0;padding-left:18px}ul.plain li{margin:4px 0}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.refs{font-size:12.5px;color:var(--mut)}.refs ol{padding-left:18px}
+footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:var(--mut)}
+@media print{header .toolbar{display:none}main{grid-template-columns:1fr}.inputs{display:none}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Advanced HCC &mdash; Systemic Therapy Selection Tool</h1>
+  <p>Every regimen judged against the patient: Child-Pugh, ECOG, transplant history, bevacizumab risks, varices, AFP, biomarkers and prior treatment. First and second line. Royal Care Liver Transplant Unit.</p>
+  <div class="toolbar"><a href="/" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 14px;border-radius:6px;font-size:13px;text-decoration:none">&larr; All tools</a><button onclick="resetAll()">Reset</button><button onclick="window.print()">Print / Save PDF</button></div>
+</header>
+
+<main>
+<section class="inputs">
+  <div class="card">
+    <h2><span class="step">1</span>Is systemic therapy indicated?</h2>
+    <label class="chk"><input type="checkbox" class="ind" id="iMet"> Extrahepatic metastases</label>
+    <label class="chk"><input type="checkbox" class="ind" id="iProg"> Liver-confined, progressing after locoregional therapy</label>
+    <label class="chk"><input type="checkbox" class="ind" id="iVasc"> Extensive vascular invasion</label>
+    <label class="chk"><input type="checkbox" class="ind" id="iBurden"> Large / diffuse / bilobar burden unsuitable for locoregional therapy</label>
+    <label class="chk"><input type="checkbox" id="iNoCur"> Not a candidate for resection, transplant or locoregional therapy (MDT)</label>
+    <div class="sub">Tumour extent</div>
+    <label for="vp">Portal vein invasion</label>
+    <select id="vp"><option value="">&mdash;</option><option value="none">None</option><option value="vp13">Vp1&ndash;3 (segmental to first-order branch)</option><option value="vp4">Vp4 (main portal vein)</option></select>
+    <label class="chk"><input type="checkbox" id="l50"> Tumour &gt;50% of liver volume</label>
+    <label class="chk"><input type="checkbox" id="bd"> Bile duct invasion</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span>Liver function (Child-Pugh)</h2>
+    <div class="row">
+      <div><label for="bili">Bilirubin (mg/dL)</label><input type="number" id="bili" min="0" step="0.1"></div>
+      <div><label for="biliU">Bilirubin ULN (mg/dL)</label><input type="number" id="biliU" min="0" step="0.1" placeholder="lab ULN"></div>
+    </div>
+    <div class="row">
+      <div><label for="alb">Albumin (g/dL)</label><input type="number" id="alb" min="0" step="0.1"></div>
+      <div><label for="inr">INR</label><input type="number" id="inr" min="0" step="0.01"></div>
+    </div>
+    <div class="row">
+      <div><label for="asc">Ascites</label><select id="asc"><option value="">&mdash;</option><option value="1">None</option><option value="2">Mild / controlled</option><option value="3">Moderate&ndash;severe / refractory</option></select></div>
+      <div><label for="he">Encephalopathy</label><select id="he"><option value="">&mdash;</option><option value="1">None</option><option value="2">Grade 1&ndash;2</option><option value="3">Grade 3&ndash;4</option></select></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">3</span>Patient</h2>
+    <div class="row">
+      <div><label for="ecog">ECOG performance status</label><select id="ecog"><option value="">&mdash;</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+      <div><label for="wt">Weight (kg)</label><input type="number" id="wt" min="0" step="0.1"></div>
+    </div>
+    <label for="com">Comorbidities</label>
+    <select id="com"><option value="">&mdash;</option><option value="min">Minimal</option><option value="sig">Significant</option></select>
+    <label for="tempo">Disease tempo</label>
+    <select id="tempo"><option value="">&mdash;</option><option value="rapid">Severely symptomatic or rapidly progressive</option><option value="min">Minimal disease burden</option><option value="mid">Neither</option></select>
+    <label class="chk"><input type="checkbox" id="lt"> Prior liver transplant (recurrence in the graft recipient)</label>
+    <label class="chk"><input type="checkbox" id="ai"> Active autoimmune disease needing systemic treatment <span class="add">ADDED</span></label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">4</span>Bevacizumab safety</h2>
+    <label for="egd">Endoscopy within the last 6 months</label>
+    <select id="egd"><option value="">Not done in 6 months</option><option value="ok">Done: no varices needing treatment</option><option value="tx">Done: varices treated</option><option value="untx">Done: varices needing treatment, not yet treated</option></select>
+    <label class="chk"><input type="checkbox" class="bev" id="bBleed"> High bleeding risk</label>
+    <label class="chk"><input type="checkbox" class="bev" id="bArt"> Recent arterial thrombotic event (MI / stroke)</label>
+    <label class="chk"><input type="checkbox" class="bev" id="bWound"> Active wounds / recent major surgery</label>
+    <label class="chk"><input type="checkbox" class="bev" id="bPerf"> History of GI perforation</label>
+    <label class="chk"><input type="checkbox" class="bev" id="bOther"> Other absolute contraindication to bevacizumab</label>
+    <label class="chk"><input type="checkbox" id="bAc"> On therapeutic anticoagulation (excluded from IMbrave150)</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">5</span>Viral status, AFP, biomarkers</h2>
+    <div class="row">
+      <div><label for="hbv">Hepatitis B screen</label><select id="hbv"><option value="">Not done</option><option value="neg">Negative</option><option value="chr">HBsAg positive (chronic)</option><option value="past">HBsAg neg, anti-HBc pos (past)</option></select></div>
+      <div><label for="hcv">Hepatitis C</label><select id="hcv"><option value="">Not tested</option><option value="neg">Negative</option><option value="pos">Chronic infection</option></select></div>
+    </div>
+    <label for="afp">AFP (ng/mL)</label><input type="number" id="afp" min="0" step="1">
+    <label class="chk"><input type="checkbox" id="ntrk"> NTRK fusion positive</label>
+    <label class="chk"><input type="checkbox" id="ret"> RET fusion positive</label>
+    <label class="chk"><input type="checkbox" id="msi"> dMMR / MSI-H</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">6</span>Line of therapy</h2>
+    <label for="line">Treatment line</label>
+    <select id="line"><option value="1">First line (no prior systemic therapy)</option><option value="2">Progressed on prior systemic therapy</option></select>
+    <div id="priorBox" class="hide">
+      <label for="prior">Most recent regimen</label>
+      <select id="prior">
+        <option value="">&mdash; select &mdash;</option>
+        <option value="atezbev">Atezolizumab + bevacizumab</option>
+        <option value="stride">Tremelimumab + durvalumab (STRIDE)</option>
+        <option value="nivoipi">Nivolumab + ipilimumab</option>
+        <option value="io">Single-agent immunotherapy</option>
+        <option value="lenva">Lenvatinib</option>
+        <option value="sora">Sorafenib</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="soraInt"> Stopped sorafenib because of intolerance (not progression)</label>
+      <label class="chk"><input type="checkbox" id="ctla"> Any prior CTLA-4 inhibitor (ipilimumab / tremelimumab)</label>
+      <label class="chk"><input type="checkbox" id="anyIO"> Any prior PD-1 / PD-L1 inhibitor</label>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div id="banner" class="banner"><h3>Enter liver function and performance status</h3><p>Child-Pugh class and ECOG decide which regimens are open. Results update as you type.</p></div>
+  <div id="decide" class="decide hide"><div class="lbl">Decision point</div><div class="txt" id="decideTxt"></div></div>
+
+  <div class="card"><h2>Snapshot</h2><div class="tiles" id="tiles"></div></div>
+
+  <div class="card"><h2>Before starting</h2><div id="pre"></div></div>
+
+  <div class="card">
+    <h2>Every regimen checked against this patient</h2>
+    <div class="legend"><span class="pill pref">Preferred</span><span class="pill rec">Recommended</span><span class="pill wait">Wait</span><span class="pill con">Option</span><span class="pill cau">Caution</span><span class="pill no">Not suitable</span><span class="pill na">Not for this line</span></div>
+    <table><thead><tr><th>Regimen</th><th>Status</th><th>Why</th></tr></thead><tbody id="matrix"></tbody></table>
+  </div>
+
+  <div class="card"><h2>Doses</h2><div id="doses"></div></div>
+
+  <div class="card"><h2>Monitoring response</h2><div id="mon"></div></div>
+
+  <div class="card refs">
+    <h2>References</h2>
+    <ol>
+      <li>Stuart KE, Bekaii-Saab T, Mehrotra B. Systemic treatment for advanced unresectable and metastatic hepatocellular carcinoma. UpToDate (topic last updated Dec 02, 2026; literature review current through Nov 2026).</li>
+      <li>Finn RS, Qin S, Ikeda M, et al. Atezolizumab plus bevacizumab in unresectable hepatocellular carcinoma (IMbrave150). N Engl J Med 2020;382:1894.</li>
+      <li>Abou-Alfa GK, Lau G, Kudo M, et al. Tremelimumab plus durvalumab in unresectable hepatocellular carcinoma (HIMALAYA). NEJM Evid 2022;1:EVIDoa2100070.</li>
+      <li>Yau T, Galle PR, Decaens T, et al. Nivolumab plus ipilimumab versus lenvatinib or sorafenib as first-line treatment for unresectable hepatocellular carcinoma (CheckMate 9DW). Lancet 2025;405:1851.</li>
+      <li>Kudo M, Finn RS, Qin S, et al. Lenvatinib versus sorafenib in first-line treatment of unresectable hepatocellular carcinoma (REFLECT). Lancet 2018;391:1163.</li>
+      <li>Bruix J, Qin S, Merle P, et al. Regorafenib for patients with hepatocellular carcinoma who progressed on sorafenib (RESORCE). Lancet 2017;389:56.</li>
+      <li>Abou-Alfa GK, Meyer T, Cheng AL, et al. Cabozantinib in patients with advanced and progressing hepatocellular carcinoma (CELESTIAL). N Engl J Med 2018;379:54.</li>
+      <li>Zhu AX, Kang YK, Yen CJ, et al. Ramucirumab after sorafenib in patients with advanced hepatocellular carcinoma and increased AFP (REACH-2). Lancet Oncol 2019;20:282.</li>
+    </ol>
+    <p>Decision support only. Regimen choices, thresholds and doses come from the UpToDate topic. Items marked ADDED (active autoimmune disease as an immunotherapy caution) are standard practice not stated in the topic. Child-Pugh is calculated with the standard scoring table. Doses not given in the topic (pembrolizumab, tislelizumab, cabozantinib, ramucirumab, TRK inhibitors) are left to the label.</p>
+  </div>
+</section>
+</main>
+<footer>Advanced HCC Systemic Therapy Selection Tool &middot; single-file, works offline &middot; Royal Care Liver Transplant Unit, Coimbatore</footer>
+
+<script>
+const $id=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat($id(id).value);return isFinite(x)?x:NaN};
+const val=id=>$id(id).value;
+const on=id=>$id(id).checked;
+const ok=x=>isFinite(x);
+const f=(x,d=1)=>ok(x)?String(+x.toFixed(d)):'&ndash;';
+const PILL={pref:'Preferred',rec:'Recommended',wait:'Wait',con:'Option',cau:'Caution',no:'Not suitable',na:'Not for this line'};
+const RANK={pref:0,rec:1,wait:2,con:3,cau:4,no:5,na:6};
+
+function childPugh(b,a,i,asc,he){
+  if(![b,a,i].every(ok)||!asc||!he) return null;
+  const sb=b<2?1:b<=3?2:3, sa=a>3.5?1:a>=2.8?2:3, si=i<1.7?1:i<=2.3?2:3;
+  const sc=sb+sa+si+(+asc)+(+he);
+  return {score:sc, cls:sc<=6?'A':sc<=9?'B':'C'};
+}
+
+function state(){
+  const s={};
+  ['bili','biliU','alb','inr','wt','afp'].forEach(k=>s[k]=num(k));
+  ['iMet','iProg','iVasc','iBurden','iNoCur','l50','bd','lt','ai','bBleed','bArt','bWound','bPerf','bOther','bAc','ntrk','ret','msi','soraInt','ctla','anyIO'].forEach(k=>s[k]=on(k));
+  ['vp','asc','he','com','tempo','egd','hbv','hcv','line','prior'].forEach(k=>s[k]=val(k));
+  s.ecog = val('ecog')===''?NaN:+val('ecog');
+  s.cp = childPugh(s.bili,s.alb,s.inr,s.asc,s.he);
+  s.cls = s.cp?s.cp.cls:null;
+  s.biliX = ok(s.bili)&&ok(s.biliU)&&s.biliU>0 ? s.bili/s.biliU : NaN;
+  s.indic = s.iMet||s.iProg||s.iVasc||s.iBurden;
+  s.ioOK = !s.lt && !s.ai;
+  s.bevHard = [s.bBleed&&'high bleeding risk',s.bArt&&'recent arterial thrombosis',s.bWound&&'active wounds / recent surgery',s.bPerf&&'GI perforation',s.bOther&&'other absolute contraindication'].filter(Boolean);
+  s.fit01 = ok(s.ecog)&&s.ecog<=1;
+  s.line2 = s.line==='2';
+  const p=s.prior;
+  s.priorIO = ['atezbev','stride','nivoipi','io'].includes(p) || s.anyIO;
+  s.priorTKI = ['lenva','sora'].includes(p);
+  s.priorCTLA = p==='stride'||p==='nivoipi'||s.ctla;
+  s.afpHi = ok(s.afp)&&s.afp>=400;
+  s.supportive = s.cls==='C' || (ok(s.ecog)&&s.ecog>=3);
+  return s;
+}
+
+/* ---------------- regimen evaluation ---------------- */
+function regimens(s){
+  const R=[]; const add=(g,n,sub,st,w)=>R.push({g,n,sub,st,w:w.filter(Boolean)});
+  const known = s.cls && ok(s.ecog);
+  const noIO = s.lt?'<b>Prior liver transplant</b>: no immunotherapy (graft rejection up to 39%); trial only, with transplant hepatology':s.ai?'Active autoimmune disease <span class="add">ADDED</span>':'';
+
+  // supportive
+  add('Supportive care','Best supportive care','',s.supportive?'rec':(s.com==='sig'?'con':'na'),[
+    s.cls==='C'?'<b>Child-Pugh C</b>: liver function too poor for systemic therapy; little survival benefit':'',
+    ok(s.ecog)&&s.ecog>=3?'<b>ECOG '+s.ecog+'</b>: poor functional status':'',
+    s.com==='sig'?'Significant comorbidities: supportive care alone is appropriate to discuss':'',
+    !s.supportive&&s.com!=='sig'?'Systemic therapy is an option for this patient':'']);
+  if(!known){ add('Regimens','Systemic regimens','','na',['Enter Child-Pugh inputs and ECOG']); return R; }
+  if(s.supportive){
+    add('Regimens','All systemic regimens','','no',['Child-Pugh C or ECOG 3&ndash;4: supportive care; clinical trial only if available']);
+    return R;
+  }
+
+  // biomarker-directed
+  if(s.ntrk) add('Biomarker-directed','TRK inhibitor','larotrectinib, entrectinib, repotrectinib',s.line2?'rec':'pref',['NTRK fusion: high and durable responses; suggested first line over other agents']);
+  if(s.msi) add('Biomarker-directed','Pembrolizumab or dostarlimab','dMMR / MSI-H',s.line2&&!s.priorIO&&s.ioOK?'rec':s.ioOK?'con':'no',[s.line2?(s.priorIO?'Already had immunotherapy':'Progressed on prior therapy, no prior immunotherapy: option'):'Most patients get immunotherapy first line anyway',noIO]);
+  if(s.ret) add('Biomarker-directed','Selpercatinib','RET fusion',s.line2?'con':'na',[s.line2?'After progression with no other acceptable option; no HCC patients were in the basket trial':'For progression on prior therapy']);
+
+  const A=s.cls==='A', B=s.cls==='B';
+  const e=s.ecog;
+
+  if(!s.line2){
+    /* ===== FIRST LINE ===== */
+    if(A && s.lt){
+      add('First line','Lenvatinib','TKI','pref',['<b>Recurrence after liver transplant</b>: antiangiogenic TKI first','Feasible with CNI or mTOR inhibitor; watch for hepatitis, diarrhoea, hand-foot reaction, myelosuppression','mTOR inhibitors may add an antitumour effect']);
+      add('First line','Sorafenib','TKI','rec',['Alternative TKI after transplant; most combination-toxicity data are with sorafenib: monitor closely and dose-modify']);
+      ['Atezolizumab + bevacizumab','Tremelimumab + durvalumab (STRIDE)','Nivolumab + ipilimumab','Single-agent immunotherapy'].forEach(n=>add('First line',n,'','no',[noIO]));
+      return R;
+    }
+    if(A){
+      const comboOK = s.ioOK && e<=1 && s.com!=='sig';
+      // atezo-bev
+      {
+        let st,w=[];
+        if(!s.ioOK){st='no';w=[noIO];}
+        else if(s.bevHard.length){st='no';w=['Bevacizumab contraindicated: '+s.bevHard.join(', ')];}
+        else if(e>=2){st='cau';w=['ECOG '+e+': trial data are for ECOG 0&ndash;1'];}
+        else if(s.egd===''){st='wait';w=['<b>Endoscopy within 6 months first</b> (bleeding risk with bevacizumab)'];}
+        else if(s.egd==='untx'){st='wait';w=['<b>Treat varices first</b>, then start'];}
+        if(st==='wait'&&s.tempo==='rapid'&&!s.bAc&&s.com!=='sig') w.splice(1,0,'Rapidly progressive: this is the preferred regimen once cleared');
+        else {st=s.tempo==='rapid'?'pref':'rec';w=[s.tempo==='rapid'?'<b>Severely symptomatic / rapidly progressive</b>: preferred for its response rate (up to 30%)':'One of two preferred first-line regimens'];
+          if(s.egd==='tx') w.push('Varices treated within 6 months: still an option');}
+        if(s.bAc&&st!=='no') {w.push('Therapeutic anticoagulation was an exclusion in IMbrave150: weigh bleeding risk'); if(st==='pref'||st==='rec') st='cau';}
+        if(s.com==='sig'&&st!=='no') {w.push('Significant comorbidities'); if(st==='pref'||st==='rec') st='cau';}
+        w.push('IMbrave150: median OS 19.2 vs 13.4 months vs sorafenib; ORR 30%');
+        add('First line','Atezolizumab + bevacizumab','PD-L1 + anti-VEGF',st,w);
+      }
+      // STRIDE
+      {
+        let st,w=[];
+        if(!s.ioOK){st='no';w=[noIO];}
+        else if(e>=2){st='cau';w=['ECOG '+e+': trial data are for ECOG 0&ndash;1'];}
+        else {
+          const bevBlock = s.bevHard.length>0;
+          st=(s.tempo==='min'||bevBlock)?'pref':'rec';
+          w=[s.tempo==='min'?'<b>Minimal disease burden</b>: preferred for long-term survival, convenient dosing and tolerability':bevBlock?'<b>Bevacizumab contraindicated</b>: preferred immunotherapy combination':'One of two preferred first-line regimens'];
+          if(s.com==='sig'){st='cau';w.push('Significant comorbidities');}
+        }
+        w.push('HIMALAYA: 5-year OS 20% vs 9% vs sorafenib; no bevacizumab, no endoscopy requirement');
+        add('First line','Tremelimumab + durvalumab (STRIDE)','CTLA-4 + PD-L1',st,w);
+      }
+      // nivo-ipi
+      {
+        let st,w=[];
+        if(!s.ioOK){st='no';w=[noIO];}
+        else if(e===0&&s.com==='min'){st='con';w=['ECOG 0 and minimal comorbidities: acceptable alternative','More toxic: grade 3&ndash;4 serious events 25% vs 13%; treatment-related deaths 4%'];
+          if(s.bevHard.length) w.push('Bevacizumab contraindicated: one of the listed alternatives');}
+        else {st='no';w=['Reserved for ECOG 0 with minimal comorbidities'+(e!==0?' (ECOG '+e+')':'')+(s.com!=='min'?' (comorbidities not minimal)':'')];}
+        if(s.vp==='vp4'&&st==='con'){st='cau';w.push('<b>Main portal vein (Vp4) invasion</b> was excluded from CheckMate 9DW');}
+        w.push('CheckMate 9DW: median OS 24 vs 21 months vs lenvatinib/sorafenib');
+        add('First line','Nivolumab + ipilimumab','PD-1 + CTLA-4',st,w);
+      }
+      // lenvatinib
+      {
+        let st=comboOK?'con':'pref', w=[comboOK?'For patients ineligible for, or unlikely to tolerate, immunotherapy combinations':'<b>Immunotherapy combination not suitable</b>: preferred TKI'];
+        if(e>=2) w.push('ECOG '+e+': weigh tolerability');
+        const ex=[s.l50&&'&gt;50% liver involvement',s.vp==='vp4'&&'main portal vein invasion',s.bd&&'bile duct invasion'].filter(Boolean);
+        if(ex.length){w.push('<b>'+ex.join(', ')+'</b>: excluded from REFLECT'); if(st==='pref') st='rec'; else st='cau';}
+        w.push('vs sorafenib: same OS, ORR 24% vs 9%, longer time to progression, better tolerated (more hypertension)');
+        add('First line','Lenvatinib','TKI',st,w);
+      }
+      add('First line','Sorafenib','TKI',comboOK?'con':'rec',['Effective, but lenvatinib preferred (better tolerated, similar OS)','Start 200 mg twice daily and step up']);
+      // single IO
+      {
+        let st,w=[];
+        if(!s.ioOK){st='no';w=[noIO];}
+        else if(comboOK){st='con';w=['For patients ineligible for combination therapy'];}
+        else {st='rec';w=['Immunotherapy combination not suitable: single agent is an alternative to a TKI'];}
+        w.push('Durvalumab, tislelizumab or pembrolizumab: not compared with each other');
+        add('First line','Single-agent immunotherapy','durvalumab, tislelizumab, pembrolizumab',st,w);
+      }
+    }
+    if(B){
+      const fitB = e<=1 && s.com!=='sig';
+      add('First line','Single-agent immunotherapy','durvalumab, tislelizumab, pembrolizumab',!s.ioOK?'no':fitB?'pref':'cau',
+        !s.ioOK?[noIO]:[fitB?'<b>Child-Pugh B, ECOG &lt;2, minimal comorbidities</b>: preferred':'Preferred only for ECOG &lt;2 with minimal comorbidities','Pooled in Child-Pugh B: ORR 12%, disease control 42%, median OS 6 months; toxicity no higher than Child-Pugh A','Child-Pugh score '+s.cp.score+(s.cp.score===7?' (B7)':'')]);
+      add('First line','Tremelimumab + durvalumab (STRIDE)','',!s.ioOK?'no':fitB?'con':'cau',!s.ioOK?[noIO]:['Has been evaluated in Child-Pugh B; less evidence than single agent']);
+      // sorafenib CP-B
+      {
+        let st='con',w=['Acceptable first line; hard to tolerate in patients already unwell'];
+        if(ok(s.biliX)){
+          if(s.biliX>3){st='no';w=['<b>Bilirubin '+f(s.biliX,1)+'&times; ULN (&gt;3&times;)</b>: do not give sorafenib'];}
+          else if(s.biliX>=1.5) w.push('Bilirubin '+f(s.biliX,1)+'&times; ULN (1.5&ndash;3&times;): start 200 mg twice daily, increase by 200 mg about every 5 days to 400 mg twice daily');
+        } else w.push('Enter bilirubin and lab ULN: dose depends on bilirubin multiple');
+        if(s.lt&&st!=='no'){st='rec';w.unshift('Prior liver transplant: TKI rather than immunotherapy');}
+        w.push('Median OS 4.6 months in Child-Pugh B vs 8.8 in Child-Pugh A (meta-analysis)');
+        add('First line','Sorafenib','TKI',st,w);
+      }
+      add('First line','Lenvatinib / regorafenib / cabozantinib','other TKIs','cau',['Modest efficacy and more toxicity in Child-Pugh B']);
+      add('First line','Atezolizumab + bevacizumab / nivolumab + ipilimumab','','cau',['Recommendations in the source are for Child-Pugh A']);
+      add('First line','Chemotherapy',fitB?'GEMOX or FOLFOX':'capecitabine, 5-FU/LV, mitoxantrone','con',['If progressing on, or ineligible for, sorafenib: modest responses, limited survival benefit',fitB?'Fit, minimal comorbidities: GEMOX or FOLFOX':'Less fit or raised bilirubin: fluoropyrimidine or mitoxantrone; anthracyclines need dose reduction']);
+    }
+    // not used first line
+    add('Not used first line','Nivolumab alone; cabozantinib + atezolizumab; lenvatinib + pembrolizumab; sorafenib + chemotherapy','','no',['No overall survival benefit in randomised trials']);
+    add('Not used first line','Regional regimens','camrelizumab + rivoceranib, sintilimab + bev, toripalimab + bev, penpulimab + anlotinib, donafenib','na',['Effective in trials, but approved mainly in China; check local availability']);
+    if(A) add('Not used first line','Lenvatinib + TACE','','cau',['LAUNCH (mainly HBV): OS 17.8 vs 11.5 months, more toxicity; more data needed before preferring it over upfront immunotherapy']);
+    return R;
+  }
+
+  /* ===== SECOND LINE ===== */
+  if(B){
+    add('Second line','Second-line agents','','cau',['Second-line evidence in the source is for Child-Pugh A']);
+    add('Second line','Chemotherapy','GEMOX / FOLFOX, or fluoropyrimidine / mitoxantrone','con',['After progression on sorafenib in Child-Pugh B: modest benefit; weigh against life expectancy']);
+    return R;
+  }
+  if(!s.prior){ add('Second line','Choose the previous regimen','','na',['Select the most recent regimen to rank second-line options']); return R; }
+
+  const fitCombo = e===0 && s.com==='min' && s.ioOK;
+  const regoOK = !s.soraInt;
+  if(s.priorIO){
+    add('Second line','Lenvatinib','TKI','pref',['<b>After an immunotherapy-containing regimen</b>: suggested first choice','After atezo-bev, lenvatinib was linked to longer OS (17 months) than sorafenib (14) or cabozantinib (12) in a retrospective study']);
+    add('Second line','Cabozantinib','TKI','con',['Alternative; CELESTIAL OS 10.2 vs 8 months vs placebo']);
+    add('Second line','Regorafenib','TKI',regoOK?'con':'no',[regoOK?'Alternative; start 80 mg daily and step up':'<b>Not after sorafenib intolerance</b> (similar drugs)']);
+    add('Second line','Sorafenib','TKI','con',['Alternative']);
+    add('Second line','Ramucirumab','anti-VEGFR2',s.afpHi?'con':'no',[s.afpHi?'AFP '+f(s.afp,0)+' &ge;400: option; no hand-foot reaction':ok(s.afp)?'AFP '+f(s.afp,0)+' &lt;400: benefit limited to AFP &ge;400':'Needs AFP &ge;400 ng/mL: enter AFP']);
+    add('Second line','Nivolumab + ipilimumab','',!s.ioOK?'no':s.priorCTLA?'no':fitCombo?'con':'cau',[!s.ioOK?noIO:s.priorCTLA?'Already had a CTLA-4 inhibitor':'Option if no prior CTLA-4 inhibitor'+(fitCombo?'':'; best for ECOG 0 with minimal comorbidities')]);
+    add('Second line','Atezolizumab added to lenvatinib / sorafenib','','no',['IMbrave251: adding atezolizumab after atezo-bev gave no OS or PFS benefit']);
+  } else if(s.priorTKI){
+    if(s.ioOK){
+      add('Second line','Nivolumab + ipilimumab','1 mg/kg + 3 mg/kg',s.priorCTLA?'no':fitCombo?'pref':'cau',[s.priorCTLA?'Prior CTLA-4 inhibitor':fitCombo?'<b>After a TKI, ECOG 0, minimal comorbidities</b>: preferred; 5-year OS 29% in CheckMate 040 (this dosing)':'Best for good performance status and minimal comorbidities','Grade 3&ndash;4 toxicity 55% with this dosing',(s.hbv==='chr'||s.hcv==='pos')?'Virological breakthrough in about 10% of HBV / HCV patients: monitor':'']);
+      add('Second line','Pembrolizumab','PD-1',fitCombo?'rec':'pref',[fitCombo?'Alternative to nivolumab + ipilimumab':'<b>Not fit for combination immunotherapy</b>: preferred','KEYNOTE-394: OS 15 vs 13 months; ORR 13&ndash;18%, durable responses',s.hbv==='chr'?'FDA label covers HBV-related HCC after prior non-PD-1 therapy':'']);
+      add('Second line','Nivolumab alone','','no',['Not offered: failed to improve OS; approval withdrawn']);
+    }
+    const tkiFirst = !s.ioOK;
+    add('Second line','Regorafenib','TKI',!regoOK?'no':tkiFirst?'rec':'con',[!regoOK?'<b>Not after sorafenib intolerance</b>':tkiFirst?'Immunotherapy not possible: option':'If immunotherapy not suitable','RESORCE: OS 10.6 vs 7.8 months; start 80 mg daily and step up']);
+    add('Second line','Cabozantinib','TKI',tkiFirst?'rec':'con',['CELESTIAL: OS 11.3 vs 7.2 months after sorafenib only',tkiFirst?'':'If immunotherapy not suitable']);
+    add('Second line','Ramucirumab','anti-VEGFR2',s.afpHi?(tkiFirst?'rec':'con'):'no',[s.afpHi?'AFP '+f(s.afp,0)+' &ge;400: REACH-2 OS 8.5 vs 7.3 months':ok(s.afp)?'AFP &lt;400: no benefit':'Needs AFP &ge;400 ng/mL']);
+    if(s.lt) R.unshift({g:'Second line',n:'Immunotherapy',sub:'',st:'no',w:[noIO]});
+  }
+  return R;
+}
+
+function renderMatrix(s){
+  const R=regimens(s); let h='',g='';
+  R.forEach(o=>{ if(o.g!==g){g=o.g;h+=`<tr class="grp"><td colspan="3">${g}</td></tr>`;}
+    h+=`<tr class="${o.st==='pref'?'top':''}"><td class="optname">${o.n}${o.sub?'<small>'+o.sub+'</small>':''}</td><td><span class="pill ${o.st}">${PILL[o.st]}</span></td><td><ul>${o.w.map(x=>'<li>'+x+'</li>').join('')}</ul></td></tr>`;});
+  $id('matrix').innerHTML=h;
+  return R;
+}
+
+function tile(k,v,i,c=''){return `<div class="tile ${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="i">${i}</div></div>`;}
+function renderTiles(s){
+  let h='';
+  h+=tile('Child-Pugh',s.cp?s.cls+' ('+s.cp.score+')':'&ndash;',s.cp?(s.cls==='A'?'Full range of regimens':s.cls==='B'?'Single-agent immunotherapy or sorafenib':'Supportive care'):'Bilirubin, albumin, INR, ascites, HE',s.cls==='A'?'ok':s.cls==='B'?'warn':s.cls?'bad':'');
+  h+=tile('ECOG',ok(s.ecog)?s.ecog:'&ndash;',ok(s.ecog)?(s.ecog===0?'Fit for any regimen':s.ecog===1?(!s.ioOK?'Fit for TKI':s.cls==='B'?'Single-agent immunotherapy suitable':'Combination immunotherapy suitable'):s.ecog===2?'Single agents':'Supportive care'):'',ok(s.ecog)?(s.ecog<=1?'ok':s.ecog===2?'warn':'bad'):'');
+  if(ok(s.biliX)) h+=tile('Bilirubin',f(s.biliX,1)+'&times; ULN',s.biliX>3?'&gt;3&times;: no sorafenib':s.biliX>=1.5?'1.5&ndash;3&times;: sorafenib 200 mg twice daily start':'',s.biliX>3?'bad':s.biliX>=1.5?'warn':'ok');
+  h+=tile('Immunotherapy',s.ioOK?'Allowed':'Avoid',s.lt?'Prior liver transplant':s.ai?'Autoimmune disease':'No transplant history',s.ioOK?'ok':'bad');
+  const bevState = s.bevHard.length?['Contraindicated',s.bevHard.join(', '),'bad']:s.egd===''?['Needs endoscopy','Within 6 months','warn']:s.egd==='untx'?['Treat varices first','','warn']:['Cleared',s.egd==='tx'?'Varices treated':'No varices needing treatment','ok'];
+  if(s.ioOK&&!s.line2&&s.cls!=='B') h+=tile('Bevacizumab',bevState[0],bevState[1],bevState[2]);
+  if(ok(s.afp)) h+=tile('AFP',f(s.afp,0)+' ng/mL',s.afpHi?'&ge;400: ramucirumab eligible later':'&lt;400',s.afpHi?'warn':'');
+  if(s.hbv==='chr'||s.hbv==='past') h+=tile('Hepatitis B',s.hbv==='chr'?'Chronic':'Past','Reactivation risk assessment and prophylaxis','warn');
+  $id('tiles').innerHTML=h;
+}
+
+function renderBanner(s,R){
+  const B=$id('banner');
+  if(!s.cls||!ok(s.ecog)){B.className='banner';B.innerHTML='<h3>Enter liver function and performance status</h3><p>Child-Pugh class and ECOG decide which regimens are open.'+(!s.indic?' Also tick why systemic therapy is indicated.':'')+'</p>';$id('decide').classList.add('hide');return;}
+  const lineTxt = s.line2?'Second line':'First line';
+  if(s.supportive){B.className='banner b-r';B.innerHTML=`<h3>Supportive care</h3><p>${s.cls==='C'?'Child-Pugh C':'ECOG '+s.ecog}: systemic therapy is unlikely to help and poorly tolerated.</p>`;}
+  else if(s.lt&&s.cls==='A'&&!s.line2){B.className='banner b-a';B.innerHTML='<h3>HCC recurrence after liver transplant</h3><p>Antiangiogenic TKI (lenvatinib or sorafenib). No immunotherapy outside a trial because of rejection risk.</p>';}
+  else if(s.cls==='A'){B.className='banner b-g';B.innerHTML=`<h3>${lineTxt}: Child-Pugh A, ECOG ${s.ecog}</h3><p>${s.line2?'Choice depends on what was given first.':'Immunotherapy combinations first if suitable; TKI or single-agent immunotherapy otherwise.'}${!s.indic||!s.iNoCur?' <b>Confirm the indication (step 1).</b>':''}</p>`;}
+  else {B.className='banner b-a';B.innerHTML=`<h3>${lineTxt}: Child-Pugh B${s.cp.score}, ECOG ${s.ecog}</h3><p>Single-agent immunotherapy preferred if fit; sorafenib acceptable; chemotherapy after that. Responses are lower than in Child-Pugh A.</p>`;}
+  let best=R.filter(r=>r.g!=='Supportive care').sort((a,b)=>RANK[a.st]-RANK[b.st])[0];
+  const waitPref=R.find(r=>r.st==='wait'&&r.w.some(x=>x.indexOf('preferred regimen once cleared')>=0));
+  if(waitPref) best=waitPref;
+  let d='';
+  if(s.supportive) d=`${s.cls==='C'?'Child-Pugh C ('+s.cp.score+')':'ECOG '+s.ecog+' (&ge;3)'}: best supportive care`;
+  else if(best&&(best.st==='pref'||best.st==='rec'||best.st==='wait')){
+    const why=[];
+    why.push('Child-Pugh '+s.cls+s.cp.score); why.push('ECOG '+s.ecog);
+    if(s.lt) why.push('prior LT');
+    if(s.line2&&s.prior) why.push('after '+$id('prior').selectedOptions[0].text.toLowerCase());
+    if(!s.line2&&s.tempo==='rapid') why.push('rapidly progressive');
+    if(!s.line2&&s.tempo==='min') why.push('minimal burden');
+    if(s.bevHard.length) why.push('bevacizumab contraindicated');
+    const alt=R.filter(r=>r!==best&&(r.st==='rec'||r.st==='pref'))[0];
+    d=why.join(' + ')+': <u>'+best.n+'</u>'+(best.st==='wait'?' after '+(s.egd==='untx'?'variceal treatment':'endoscopy')+(alt?' ('+alt.n+' if it cannot wait)':''):'');
+  }
+  if(d){$id('decide').classList.remove('hide');$id('decideTxt').innerHTML=d;} else $id('decide').classList.add('hide');
+}
+
+function renderPre(s){
+  const L=[];
+  if(!s.indic) L.push('<b>Confirm the indication</b>: extrahepatic spread, progression after locoregional therapy, extensive vascular invasion, or burden unsuitable for locoregional therapy.');
+  if(!s.iNoCur) L.push('<b>MDT</b>: confirm resection, transplant and locoregional therapy are not appropriate. Offer a clinical trial where available.');
+  L.push(s.hbv===''?'<b>Hepatitis B screen</b>: HBsAg, anti-HBc (total or IgG), anti-HBs.':s.hbv==='neg'?'Hepatitis B screen negative.':'<b>Hepatitis B '+(s.hbv==='chr'?'chronic':'past')+'</b>: assess reactivation risk and start antiviral prophylaxis as indicated (including with checkpoint inhibitors).');
+  L.push(s.hcv===''?'<b>Hepatitis C test</b> before treatment.':s.hcv==='pos'?'<b>Chronic hepatitis C</b>: serial liver tests; continue therapy unless they change dramatically; treat HCV once the tumour is controlled.':'Hepatitis C negative.');
+  if(!s.line2&&s.cls==='A'&&s.ioOK&&!s.bevHard.length&&(s.egd===''||s.egd==='untx')) L.push('<b>Endoscopy within 6 months</b>'+(s.egd==='untx'?': treat varices':'')+' before atezolizumab + bevacizumab.');
+  if(s.ioOK) L.push('<b>On checkpoint inhibitors</b>: transaminase rises are more common in HCC than other cancers; monitor liver tests.');
+  $id('pre').innerHTML='<ul class="plain">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+}
+
+function renderDoses(s){
+  const w=s.wt;
+  let h='<div class="dose">';
+  h+=`<div><b>Atezolizumab 1200 mg + bevacizumab ${ok(w)?f(15*w,0)+' mg':'15 mg/kg'}</b><span>IV every 3 weeks; bevacizumab after atezolizumab. Subcutaneous atezolizumab also approved in some countries</span></div>`;
+  h+='<div><b>Tremelimumab 300 mg once + durvalumab 1500 mg</b><span>Tremelimumab single dose on day 1; durvalumab every 4 weeks</span></div>';
+  h+=`<div><b>Nivolumab ${ok(w)?f(1*w,0)+' mg':'1 mg/kg'} + ipilimumab ${ok(w)?f(3*w,0)+' mg':'3 mg/kg'}</b><span>Same day, every 3 weeks for 4 doses, then nivolumab 240 mg every 2 weeks or 480 mg every 4 weeks (see UpToDate table 3 for first-line schedule)</span></div>`;
+  h+=`<div><b>Lenvatinib ${ok(w)?(w>=60?'12':'8')+' mg':'12 mg (&ge;60 kg) / 8 mg (&lt;60 kg)'} once daily</b><span>${ok(w)?'Weight '+f(w,0)+' kg. ':''}Some experts start 8 mg and adjust</span></div>`;
+  h+='<div><b>Sorafenib 200 mg twice daily, step up</b><span>Increase by 200 mg about every 5 days to 400 mg twice daily</span></div>';
+  h+='<div><b>Durvalumab 1500 mg</b><span>Single agent, every 4 weeks</span></div>';
+  h+='<div><b>Regorafenib 80 mg once daily, step up</b><span>Escalate as tolerated</span></div>';
+  h+='</div><p class="hint">Pembrolizumab, tislelizumab, cabozantinib, ramucirumab and TRK inhibitor doses are not given in the source: use the label.</p>';
+  $id('doses').innerHTML=h;
+}
+
+function renderMon(s){
+  const L=['Continue until progression or intolerance.',
+    '<b>Imaging</b>: contrast CT or MRI of abdomen and pelvis at 6&ndash;8 weeks, then every 2&ndash;3 months.',
+    '<b>AFP</b>: serially if raised at baseline'+(ok(s.afp)?' (baseline '+f(s.afp,0)+')':'')+'.',
+    '<b>Targeted / antiangiogenic regimens</b>: use modified RECIST (viability, not size). Loss of arterial enhancement without shrinkage can be an early response; necrosis can enlarge a lesion (pseudoprogression).',
+    '<b>Immunotherapy</b>: unusual response patterns occur; use immune-related response criteria and review with radiology or tumour board.'];
+  $id('mon').innerHTML='<ul class="plain">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+}
+
+function render(){
+  $id('priorBox').classList.toggle('hide',val('line')!=='2');
+  const s=state(); renderTiles(s); renderPre(s); const R=renderMatrix(s); renderBanner(s,R); renderDoses(s); renderMon(s);
+}
+function resetAll(){
+  document.querySelectorAll('input[type=number]').forEach(i=>i.value='');
+  document.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);
+  document.querySelectorAll('select').forEach(x=>x.selectedIndex=0);
+  render();window.scrollTo(0,0);
+}
+document.addEventListener('input',render);document.addEventListener('change',render);
+render();
+</script>
+</body>
+</html>

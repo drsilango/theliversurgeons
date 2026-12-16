@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/gate.js"></script>
+<meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PH1 Treatment Decision Tool</title>
+<style>
+:root{--navy:#0f2a44;--teal:#0e7c86;--tl:#e6f4f5;--bg:#f4f6f9;--card:#fff;--line:#dde3ea;--txt:#1d2733;--mut:#5b6876;
+--g:#1f8a4c;--gl:#e7f5ec;--b:#2463b5;--bl:#e8f0fb;--a:#a86a12;--al:#fdf4e3;--r:#c0392b;--rl:#fbeaea;--n:#6b7785;--nl:#eef1f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.45}
+header{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;padding:18px 22px}
+header h1{margin:0;font-size:22px;letter-spacing:.2px}
+header p{margin:4px 0 0;opacity:.85;font-size:13px}
+.toolbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.toolbar button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+.toolbar button:hover{background:rgba(255,255,255,.28)}
+main{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:18px;padding:18px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.step{background:var(--teal);color:#fff;border-radius:50%;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input[type=number],select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:14px;background:#fff;color:var(--txt)}
+input:focus,select:focus{outline:2px solid var(--tl);border-color:var(--teal)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:7px 0;cursor:pointer}
+.chk input{margin-top:3px}
+.hint{font-size:12px;color:var(--mut);margin-top:3px}
+.sub{font-size:12px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 2px}
+.hide{display:none}
+.banner{border-radius:10px;padding:14px 16px;margin-bottom:14px;border-left:6px solid var(--n);background:var(--nl)}
+.banner h3{margin:0 0 4px;font-size:17px}
+.banner p{margin:0;font-size:13.5px}
+.b-pres{border-color:var(--g);background:var(--gl)}
+.b-w{border-color:var(--b);background:var(--bl)}
+.b-lt40{border-color:var(--a);background:var(--al)}
+.b-ckd4,.b-kf{border-color:var(--r);background:var(--rl)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fbfcfd}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.tile .v{font-size:19px;font-weight:700;color:var(--navy);margin:2px 0}
+.tile .i{font-size:12.5px;color:var(--mut)}
+.tile.warn{border-color:#efc27a;background:var(--al)}
+.tile.bad{border-color:#e9a3a3;background:var(--rl)}
+.tile.ok{border-color:#9fd4b3;background:var(--gl)}
+.decide{border:2px solid var(--teal);background:var(--tl);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.decide .lbl{font-size:11.5px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.6px}
+.decide .txt{font-size:15.5px;font-weight:600;color:var(--navy);margin-top:3px}
+ol.path{margin:4px 0 0;padding-left:22px}
+ol.path li{margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+tr.grp td{background:var(--nl);font-weight:700;color:var(--navy);font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;padding:6px 8px}
+td ul{margin:0;padding-left:16px}
+td li{margin:2px 0}
+.pill{display:inline-block;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+.rec{background:var(--gl);color:var(--g);border:1px solid #9fd4b3}
+.con{background:var(--bl);color:var(--b);border:1px solid #a9c4ec}
+.cau{background:var(--al);color:var(--a);border:1px solid #efc27a}
+.no{background:var(--rl);color:var(--r);border:1px solid #e9a3a3}
+.na{background:var(--nl);color:var(--n);border:1px solid #cfd6dd}
+.optname{font-weight:600;color:var(--navy);min-width:150px}
+.dose{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.dose div{border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.dose b{display:block;color:var(--navy)}
+.dose span{font-size:12.5px;color:var(--mut)}
+.dose .strike{opacity:.55;text-decoration:line-through}
+.empty{color:var(--mut);font-style:italic;font-size:13.5px}
+ul.plain{margin:4px 0 0;padding-left:18px}
+ul.plain li{margin:4px 0}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.refs{font-size:12.5px;color:var(--mut)}
+.refs ol{padding-left:18px}
+footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:var(--mut)}
+@media print{header .toolbar{display:none}main{grid-template-columns:1fr}.inputs{display:none}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Primary Hyperoxaluria Type 1 &mdash; Treatment Decision Tool</h1>
+  <p>Each treatment, from medical to transplant, checked against the patient: diagnosis, kidney function, oxalate burden, pyridoxine and RNAi response. Royal Care Liver Transplant Unit.</p>
+  <div class="toolbar"><a href="/" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 14px;border-radius:6px;font-size:13px;text-decoration:none">&larr; All tools</a>
+    <button onclick="resetAll()">Reset</button>
+    <button onclick="window.print()">Print / Save PDF</button>
+  </div>
+</header>
+
+<main>
+<!-- ================= INPUTS ================= -->
+<section class="inputs">
+
+  <div class="card">
+    <h2><span class="step">1</span>Patient</h2>
+    <div class="row3">
+      <div><label for="age">Age (years)</label><input type="number" id="age" min="0" step="0.1" placeholder="e.g. 4.5"></div>
+      <div><label for="wt">Weight (kg)</label><input type="number" id="wt" min="0" step="0.1"></div>
+      <div><label for="ht">Height (cm)</label><input type="number" id="ht" min="0" step="0.1"></div>
+    </div>
+    <div class="hint">Height + weight give BSA (Mosteller) for oxalate normalisation and doses.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span>Diagnosis</h2>
+    <label for="dx">Diagnostic status</label>
+    <select id="dx">
+      <option value="">&mdash; select &mdash;</option>
+      <option value="gen">PH1 genetically confirmed (biallelic AGXT)</option>
+      <option value="clin">Suspected PH1, biochemical only (high U-oxalate &plusmn; glycolate)</option>
+      <option value="other">PH2 (GRHPR) or PH3 (HOGA1)</option>
+    </select>
+    <label for="geno">AGXT genotype</label>
+    <select id="geno">
+      <option value="">&mdash; select / unknown &mdash;</option>
+      <option value="g170r">Homozygous p.Gly170Arg (mistargeting)</option>
+      <option value="f152i">Homozygous p.Phe152Ile</option>
+      <option value="mist">One G170R / F152I allele + other variant</option>
+      <option value="null">Homozygous null variants</option>
+      <option value="other">Other variants</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="late"> Late-onset adult form (diagnosed in adulthood, slow course)</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">3</span>Kidney status</h2>
+    <div class="row">
+      <div><label for="egfr">eGFR (mL/min/1.73 m&sup2;)</label><input type="number" id="egfr" min="0" step="1"></div>
+      <div><label for="dial">On dialysis?</label>
+        <select id="dial"><option value="">&mdash;</option><option value="no">No</option><option value="yes">Yes</option></select></div>
+    </div>
+    <div id="dialBox" class="hide"><label for="dialM">Time on dialysis (months)</label><input type="number" id="dialM" min="0" step="1"></div>
+    <label class="chk"><input type="checkbox" id="nc"> Nephrocalcinosis on ultrasound</label>
+    <label class="chk"><input type="checkbox" id="prog"> Progressive eGFR decline despite maximal medical therapy</label>
+    <label class="chk"><input type="checkbox" id="obst"> Obstructing stone now</label>
+    <label class="chk"><input type="checkbox" id="priorKT"> Previous kidney transplant with oxalate recurrence</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">4</span>Oxalate burden</h2>
+    <div class="row">
+      <div><label for="uox">24-h urine oxalate</label><input type="number" id="uox" min="0" step="0.01"></div>
+      <div><label for="uoxU">Unit</label>
+        <select id="uoxU"><option value="norm">mmol/1.73 m&sup2;/day</option><option value="abs">mmol/day (absolute)</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="spot">Spot U-oxalate:creatinine (mmol/mmol)</label><input type="number" id="spot" min="0" step="0.001"></div>
+      <div><label for="pox">Plasma oxalate (&micro;mol/L)</label><input type="number" id="pox" min="0" step="1"></div>
+    </div>
+    <div class="hint">Use the spot ratio where a 24-h collection is not possible (infants). Plasma oxalate is diagnostic only when eGFR &lt;30.</div>
+    <div class="sub">Systemic oxalosis</div>
+    <label class="chk"><input type="checkbox" class="ox" id="oxC"> Cardiac: conduction defect / cardiomyopathy</label>
+    <label class="chk"><input type="checkbox" class="ox" id="oxB"> Bone / marrow: pain, fracture, metaphyseal bands, EPO-resistant anaemia, pancytopenia</label>
+    <label class="chk"><input type="checkbox" class="ox" id="oxE"> Retina: oxalate deposits</label>
+    <label class="chk"><input type="checkbox" class="ox" id="oxV"> Vascular / skin: gangrene, livedo, calcinosis cutis, access problems</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">5</span>Medical therapy so far</h2>
+    <label for="pyr">Pyridoxine trial</label>
+    <select id="pyr">
+      <option value="">&mdash;</option>
+      <option value="not">Not started</option>
+      <option value="ongoing">In progress (&lt;3 months)</option>
+      <option value="done">Completed 3&ndash;6 months</option>
+    </select>
+    <div id="pyrBox" class="hide row">
+      <div><label for="pyrPre">U-oxalate before</label><input type="number" id="pyrPre" min="0" step="0.01"></div>
+      <div><label for="pyrPost">U-oxalate after</label><input type="number" id="pyrPost" min="0" step="0.01"></div>
+    </div>
+    <div class="row">
+      <div><label for="access">RNAi therapy accessible?</label>
+        <select id="access"><option value="">&mdash;</option><option value="yes">Yes</option><option value="no">No (cost / availability)</option></select></div>
+      <div><label for="rnai">Current RNAi</label>
+        <select id="rnai"><option value="">&mdash;</option><option value="none">None</option><option value="lum">Lumasiran</option><option value="ned">Nedosiran</option></select></div>
+    </div>
+    <div id="rnaiBox" class="hide"><label for="rnaiUox">U-oxalate on RNAi (mmol/1.73 m&sup2;/day)</label><input type="number" id="rnaiUox" min="0" step="0.01"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">6</span>Practical factors</h2>
+    <label class="chk"><input type="checkbox" id="small"> Small recipient / anatomical limits / medically unstable for a combined operation</label>
+    <label class="chk"><input type="checkbox" id="hiK"> Raised plasma potassium</label>
+    <label class="chk"><input type="checkbox" id="hiP"> Hyperphosphataemia</label>
+  </div>
+</section>
+
+<!-- ================= RESULTS ================= -->
+<section>
+  <div id="banner" class="banner"><h3>Start with diagnosis and kidney status</h3><p>Results update as you enter each value.</p></div>
+  <div id="decide" class="decide hide"><div class="lbl">Decision point</div><div class="txt" id="decideTxt"></div></div>
+
+  <div class="card"><h2>Snapshot</h2><div class="tiles" id="tiles"></div></div>
+
+  <div class="card"><h2>Recommended pathway</h2><div id="path"><p class="empty">Enter diagnosis and eGFR or dialysis status.</p></div></div>
+
+  <div class="card">
+    <h2>Every option checked against this patient</h2>
+    <div class="legend"><span class="pill rec">Recommended</span><span class="pill con">Consider</span><span class="pill cau">Caution</span><span class="pill no">Not suitable</span><span class="pill na">Not indicated now</span></div>
+    <table><thead><tr><th>Option</th><th>Status</th><th>Why</th></tr></thead><tbody id="matrix"></tbody></table>
+  </div>
+
+  <div class="card"><h2>General measures &mdash; doses for this patient</h2><div id="doses"></div></div>
+
+  <div class="card"><h2>Stones, monitoring and baseline work-up</h2><div id="mon"></div></div>
+
+  <div class="card" id="postCard"><h2>Around and after transplant</h2><div id="post"></div></div>
+
+  <div class="card refs">
+    <h2>References</h2>
+    <ol>
+      <li>Niaudet P, Bacchetta J. Primary hyperoxaluria: Clinical features, diagnosis, and management. UpToDate (topic last updated Oct 05, 2026; literature review current through Nov 2026).</li>
+      <li>Groothoff JW, Metry E, Deesker L, et al. Clinical practice recommendations for primary hyperoxaluria: an expert consensus statement from ERKNet and OxalEurope. Nat Rev Nephrol 2023;19:194.</li>
+      <li>Hopp K, Cogal AG, Bergstralh EJ, et al. Phenotype-genotype correlations and estimated carrier frequencies of primary hyperoxaluria. J Am Soc Nephrol 2015;26:2559.</li>
+    </ol>
+    <p>Decision support only. Thresholds and outcome figures are taken from the sources above. Transplant strategy in PH1 has no consensus and needs an expert multidisciplinary decision (nephrology, transplant surgery, hepatology, metabolic). Check RNAi age, weight and eGFR limits against the local label.</p>
+  </div>
+</section>
+</main>
+<footer>PH1 Treatment Decision Tool &middot; single-file, works offline &middot; Royal Care Liver Transplant Unit, Coimbatore</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat($(id).value);return isFinite(x)?x:NaN};
+const val=id=>$(id).value;
+const on=id=>$(id).checked;
+const f=(x,d=2)=>isFinite(x)?String(+x.toFixed(d)):'&ndash;';
+const ok=x=>isFinite(x);
+
+function spotNormal(age){
+  if(!ok(age)) return null;
+  if(age<0.5) return {cut:0.36,txt:'&lt;0.32&ndash;0.36 (&lt;6 mo)'};
+  if(age<2)   return {cut:0.17,txt:'&lt;0.13&ndash;0.17 (6 mo&ndash;2 y)'};
+  if(age<6)   return {cut:0.10,txt:'&lt;0.098&ndash;0.1 (2&ndash;5 y)'};
+  if(age<=12) return {cut:0.08,txt:'&lt;0.07&ndash;0.08 (6&ndash;12 y)'};
+  if(age<=16) return {cut:null,txt:'13&ndash;16 y not given in source (child &lt;0.08, adult &lt;0.04)'};
+  return {cut:0.04,txt:'&lt;0.04 (&gt;16 y)'};
+}
+const PILL={rec:'Recommended',con:'Consider',cau:'Caution',no:'Not suitable',na:'Not indicated now'};
+
+function state(){
+  const s={};
+  s.age=num('age'); s.wt=num('wt'); s.ht=num('ht');
+  s.bsa=(ok(s.wt)&&ok(s.ht)&&s.wt>0&&s.ht>0)?Math.sqrt(s.wt*s.ht/3600):NaN;
+  s.dx=val('dx'); s.geno=val('geno'); s.late=on('late');
+  s.egfr=num('egfr'); s.dial=val('dial'); s.dialM=num('dialM');
+  s.nc=on('nc'); s.prog=on('prog'); s.obst=on('obst'); s.priorKT=on('priorKT');
+  const u=num('uox');
+  s.uox = !ok(u)?NaN : (val('uoxU')==='abs' ? (ok(s.bsa)? u*1.73/s.bsa : NaN) : u);
+  s.uoxNeedsBsa = ok(u)&&val('uoxU')==='abs'&&!ok(s.bsa);
+  s.spot=num('spot'); s.pox=num('pox');
+  s.oxList=[]; if(on('oxC'))s.oxList.push('cardiac'); if(on('oxB'))s.oxList.push('bone/marrow'); if(on('oxE'))s.oxList.push('retinal'); if(on('oxV'))s.oxList.push('vascular/skin');
+  s.oxAny=s.oxList.length>0;
+  s.pyr=val('pyr'); s.pyrPre=num('pyrPre'); s.pyrPost=num('pyrPost');
+  s.pyrRed=NaN; s.pyrResp=null;
+  if(s.pyr==='done'&&ok(s.pyrPre)&&s.pyrPre>0&&ok(s.pyrPost)){s.pyrRed=(s.pyrPre-s.pyrPost)/s.pyrPre*100; s.pyrResp=s.pyrRed>30;}
+  s.access=val('access'); s.rnai=val('rnai'); s.rnaiUox=num('rnaiUox');
+  s.onRnai=(s.rnai==='lum'||s.rnai==='ned');
+  s.small=on('small'); s.hiK=on('hiK'); s.hiP=on('hiP');
+  s.favGeno=(s.geno==='g170r'||s.geno==='f152i');
+  s.responder = s.pyrResp===true;
+  s.KF = s.dial==='yes' || (ok(s.egfr)&&s.egfr<15);
+  s.band = s.KF?'kf': !ok(s.egfr)?null : s.egfr<30?'ckd4' : s.egfr<40?'lt40' : s.egfr<=60?'w4060' : 'pres';
+  s.lowGFR = s.band==='kf'||s.band==='ckd4'||s.band==='lt40';
+  s.heavy = (s.dial==='yes'&&ok(s.dialM)&&s.dialM>=12) || s.oxAny;
+  return s;
+}
+
+function tile(k,v,i,cls=''){return `<div class="tile ${cls}"><div class="k">${k}</div><div class="v">${v}</div><div class="i">${i}</div></div>`;}
+
+function renderTiles(s){
+  let h='';
+  h+=tile('BSA',ok(s.bsa)?f(s.bsa,2)+' m&sup2;':'&ndash;',ok(s.bsa)?'Mosteller':'Enter height and weight');
+  // eGFR
+  const bandTxt={pres:'Preserved',w4060:'40&ndash;60 window',lt40:'Below 40: oxalate retention begins',ckd4:'Below 30: systemic oxalosis risk',kf:'Kidney failure'};
+  h+=tile('Kidney',s.dial==='yes'?'Dialysis':ok(s.egfr)?f(s.egfr,0):'&ndash;',s.band?bandTxt[s.band]+(s.dial==='yes'&&ok(s.dialM)?' &middot; '+f(s.dialM,0)+' mo':''):'eGFR or dialysis status',
+    s.band==='pres'?'ok':s.band==='w4060'?'':s.band==='lt40'?'warn':s.band?'bad':'');
+  // Uox
+  if(ok(s.uox)){
+    let i,c;
+    if(s.uox<0.5){i='Normal range (target &lt;0.5)';c='ok';}
+    else if(s.uox<=1){i='Raised, below the 1.0 diagnostic level';c='warn';}
+    else {i='&gt;1.0: consistent with PH (PH1/2 often 1.5&ndash;3)';c='bad';}
+    if(s.band==='ckd4'||s.band==='kf') i+='. May be falsely low with reduced GFR; use plasma oxalate';
+    h+=tile('Urine oxalate',f(s.uox,2),'mmol/1.73 m&sup2;/day &middot; '+i,c);
+  } else if(s.uoxNeedsBsa){h+=tile('Urine oxalate','&ndash;','Absolute value entered: add height and weight to normalise','warn');}
+  // spot
+  if(ok(s.spot)){
+    const n=spotNormal(s.age);
+    let i='Enter age for the reference value',c='';
+    if(n){ if(n.cut===null){i='Normal '+n.txt;} else {const hi=s.spot>=n.cut; i=(hi?'Above':'Within')+' age normal '+n.txt+(hi?' &middot; x'+f(s.spot/n.cut,1)+' upper limit':''); c=hi?'bad':'ok';} }
+    h+=tile('Spot Ox:Cr',f(s.spot,3),i,c);
+  }
+  // pox
+  if(ok(s.pox)){
+    let i,c;
+    if(s.pox>30){i='Above the CaOx supersaturation threshold of 30: tissue deposition';c='bad';}
+    else {i='Below the 30 &micro;mol/L supersaturation threshold';c='ok';}
+    if(s.KF&&s.onRnai) i+='. On dialysis with RNAi a plateau around 60&ndash;70 is usual';
+    else if(s.KF) i+='. Raised in any dialysis patient, PH or not';
+    if(!s.KF&&ok(s.egfr)&&s.egfr>=30) i+='. Diagnostic only when eGFR &lt;30';
+    h+=tile('Plasma oxalate',f(s.pox,0)+' &micro;mol/L',i,c);
+  }
+  // pyridoxine
+  if(s.pyr==='done'){
+    h+= ok(s.pyrRed)? tile('Pyridoxine response',f(s.pyrRed,0)+'% fall',s.pyrResp?'Responder (&gt;30%)':'Non-responder (&le;30%)',s.pyrResp?'ok':'bad')
+                    : tile('Pyridoxine response','&ndash;','Enter U-oxalate before and after (same unit)','warn');
+  }
+  // rnai
+  if(s.onRnai&&ok(s.rnaiUox)){
+    const g=s.rnaiUox<0.5;
+    h+=tile(s.rnai==='lum'?'On lumasiran':'On nedosiran',f(s.rnaiUox,2),g?'At target (&lt;0.5)':'Above target: inadequate response',g?'ok':'warn');
+  }
+  if(s.oxAny) h+=tile('Systemic oxalosis','Present',s.oxList.join(', '),'bad');
+  $('tiles').innerHTML=h;
+}
+
+function options(s){
+  const O=[];
+  const add=(grp,name,st,why)=>O.push({grp,name,st,why});
+  const isPH1 = s.dx==='gen'||s.dx==='clin';
+
+  // ---------- MEDICAL ----------
+  add('Medical','General measures (fluids, crystallisation inhibitors, diet)','rec',[
+    'All PH types, started at diagnosis, all together',
+    'Urine output &gt;3 L/1.73 m&sup2;/day is the most effective measure; young children may need a gastrostomy to keep flow up overnight',
+    'Potassium citrate'+(s.hiK?' (switch to sodium citrate: K raised)':'')+'; neutral phosphate'+(s.hiP?' <b>stopped (hyperphosphataemia)</b>':'')+' or magnesium oxide used selectively',
+    'Restrict high-oxalate foods (tea, chocolate, spinach, rhubarb); small effect, since most oxalate is endogenous']);
+
+  // pyridoxine
+  if(s.dx==='other') add('Medical','Pyridoxine','no',['PH1 only; not effective in PH2']);
+  else if(s.pyr==='done'&&s.pyrResp!==null){
+    if(s.pyrResp) add('Medical','Pyridoxine','rec',['Responder: U-oxalate fell '+f(s.pyrRed,0)+'% (&gt;30%)','Continue indefinitely or until liver transplant; can be given with RNAi']);
+    else add('Medical','Pyridoxine','no',['Non-responder: fall '+f(s.pyrRed,0)+'% (&le;30%), so stop','Large doses cause sensory neuropathy']);
+  } else if(s.pyr==='ongoing'){
+    add('Medical','Pyridoxine','con',['Trial in progress: compare 24-h U-oxalate before and after at 3&ndash;6 months','&gt;30% fall = responder']);
+  } else {
+    const w=['3&ndash;6 month trial for every PH1 patient, 5 mg/kg/day (the maximum, because of neurotoxicity)','About 10&ndash;30% of PH1 patients respond; can run alongside RNAi'];
+    if(s.favGeno) w.unshift('<b>Homozygous '+(s.geno==='g170r'?'G170R':'F152I')+': response likely</b>');
+    if(s.geno==='mist') w.unshift('One mistargeting allele: response possible');
+    if(s.geno==='null') w.unshift('Null homozygous: response unlikely; trial still suggested');
+    add('Medical','Pyridoxine',isPH1?'rec':'na',isPH1?w:['Select diagnosis']);
+  }
+
+  // RNAi
+  {
+    let st,w=[];
+    if(s.dx==='other'){st='cau';w=['Lumasiran and nedosiran are PH1 treatments; nedosiran showed no consistent U-oxalate change in PH2'];}
+    else if(!s.dx){st='na';w=['Select diagnosis'];}
+    else if(s.access==='no'){st='na';w=['Not available: continue general measures and pyridoxine','Transplant planning carries more weight without RNAi'];}
+    else if(s.dx==='clin'){st='cau';w=['First-line once PH1 is confirmed: expedite AGXT testing'];}
+    else if(s.onRnai&&ok(s.rnaiUox)){
+      if(s.rnaiUox<0.5){st='rec';w=['Continue: on-treatment U-oxalate '+f(s.rnaiUox,2)+' (&lt;0.5 target)','24-h U-oxalate every 3 months'];}
+      else {st='cau';w=['Inadequate response: U-oxalate '+f(s.rnaiUox,2)+' (&ge;0.5). Check adherence and collection',
+        s.rnai==='lum'?'Monthly instead of quarterly lumasiran has improved response; expert-supervised':'Response varies between patients; review with an expert centre',
+        'Concurrent lumasiran + nedosiran is not recommended','Add pyridoxine if responsive'];}
+    }
+    else if(s.onRnai){st='rec';w=['Continue '+(s.rnai==='lum'?'lumasiran':'nedosiran')+'; enter on-treatment U-oxalate to assess response'];}
+    else {st='rec';w=['<b>Lumasiran first-line</b>: most studied; approved as initial therapy, including children &lt;6 y (spot Ox:Cr fell 72% at 6&ndash;12 months)',
+      'Nedosiran is the alternative (trial age 9&ndash;46 y); no head-to-head data',
+      'Trials: U-oxalate fell &gt;50%, normalising in about half'];
+      if(ok(s.age)&&s.age<9) w.push('Age &lt;9 y: nedosiran trial data were in older patients; favours lumasiran');}
+    if(s.KF&&(st==='rec'||st==='cau')&&s.dx==='gen') w.push('On dialysis: plasma oxalate will not normalise. RNAi acts on the liver and does not clear bone oxalate, so intensive dialysis is still needed');
+    if(s.dx==='gen'&&s.access!=='no') w.push('Long-term effect on kidney failure and stones not yet known');
+    add('Medical','RNAi (lumasiran / nedosiran)',st,w);
+  }
+
+  // ---------- DIALYSIS ----------
+  if(s.band==='kf') add('Kidney support','Intensive dialysis','rec',[
+    'About 5 h daily HD, nocturnal HD, or HD + PD to approach daily oxalate production',
+    'Conventional HD/PD removes 950&ndash;1440 &micro;mol/day; PH1 production is 3500&ndash;7500 &micro;mol/day',
+    'Plasma oxalate falls 60&ndash;80% per session but rebounds to 80% in 24 h and 95% in 48 h, staying above 30 between sessions',
+    'Use before kidney transplant to lower plasma oxalate and protect the graft']);
+  else if(s.band==='ckd4') add('Kidney support','Intensive dialysis','con',['Prepare now: access planning (oxalosis makes vascular access difficult), plasma oxalate monitoring','Intensive regimen once dialysis starts']);
+  else add('Kidney support','Intensive dialysis','na',[s.band?'Kidney function adequate':'Enter eGFR or dialysis status']);
+
+  // ---------- TRANSPLANT ----------
+  const needDx = s.dx!=='gen';
+  const dxMsg = s.dx==='clin'?'Confirm PH1 genetically before a liver-based strategy':s.dx==='other'?'PH1-specific: in PH2 a liver role is unproven (case reports only)':'Select diagnosis';
+  const noBand='Enter eGFR or dialysis status';
+
+  // Isolated LT
+  {
+    let st,w=[];
+    if(needDx){st=s.dx==='other'?'cau':'no';w=[dxMsg];}
+    else if(!s.band){st='na';w=[noBand];}
+    else if(s.lowGFR){st='no';w=['eGFR already below 40: a liver alone will not rescue the kidney. Look at the combined or sequential rows'];}
+    else if(s.band==='w4060'){
+      if(!s.prog){st='na';w=['No documented progression: optimise medical therapy first, including RNAi'];}
+      else {st='con';w=['Proposed for <b>progressive disease with GFR 40&ndash;60</b>',
+        'Case series: 7 preemptive LT kept kidney function (median eGFR 72 to 104 at 6&ndash;27 y); 8/11 managed conservatively reached CKD 5'];
+        if(s.responder||s.favGeno){st='cau';w.unshift('<b>Pyridoxine-responsive profile</b>: such patients should not progress with early treatment, which argues against LT');}
+        if(s.access==='yes'&&!s.onRnai) {st='cau';w.unshift('<b>RNAi not yet tried</b>: try it before removing the liver');}
+      }
+    } else { // pres
+      if(s.prog){st='cau';w=['Preserved GFR: preemptive LT removes a liver that is otherwise normal, with all the risks of LT','Optimal timing unknown']; }
+      else {st='na';w=['Preserved kidney function on medical therapy'];}
+    }
+    if(s.dx==='gen'&&s.band&&!s.lowGFR) w.push('Downsides: immunosuppression, CNI nephrotoxicity, malignancy, graft failure; medical outcomes improving with early diagnosis and lumasiran');
+    if(s.dx==='gen') w.push('<b>Native hepatectomy required</b>: any remaining native liver keeps producing oxalate');
+    add('Transplant','Isolated (preemptive) liver transplant',st,w);
+  }
+
+  // CLKT
+  {
+    let st,w=[];
+    if(needDx){st=s.dx==='other'?'cau':'no';w=[s.dx==='other'?'PH2: isolated KT has been usual; LKT case reports after recurrence':dxMsg];}
+    else if(!s.band){st='na';w=[noBand];}
+    else if(s.lowGFR){
+      const why=[]; if(s.dial==='yes'&&ok(s.dialM)&&s.dialM>=12) why.push('&gt;1 y on dialysis'); if(s.oxAny) why.push('systemic oxalosis ('+s.oxList.join(', ')+')'); if(s.small) why.push('size, anatomy or instability');
+      if(why.length){st='con';w=['Possible, but <b>sequential LT then KT may suit better</b>: '+why.join('; ')];}
+      else {st='rec';w=['<b>Preferred</b>: standard for children with progressive disease; corrects the defect at its source'];}
+      w.push('Best done once GFR falls below 40 and before marked tissue oxalate deposition'+(s.band==='lt40'?': <b>this is the window; start evaluation</b>':''));
+      w.push('Kidney graft survival: 5-y 76% vs 14% with isolated KT (European, &lt;19 y); 10-y 87% vs 13% (French series)');
+      w.push('Patient survival similar or lower (registry 5-y 67% vs 100%)');
+      if(s.priorKT) w.push('Previous graft lost to recurrence: a liver-based strategy is strongly favoured');
+      if(s.responder||s.favGeno||s.late) w.push('Pyridoxine-responsive or late-onset: isolated KT can be weighed (see below)');
+    }
+    else if(s.band==='w4060'){st='na';w=['Not yet: plan if GFR falls below 40'+(s.prog?' (decline documented: plan ahead)':'')];}
+    else {st='na';w=['Kidney function preserved'];}
+    add('Transplant','Combined liver + kidney (CLKT)',st,w);
+  }
+
+  // Sequential
+  {
+    let st,w=[];
+    if(needDx){st=s.dx==='other'?'na':'no';w=[dxMsg];}
+    else if(!s.band){st='na';w=[noBand];}
+    else if(s.band==='kf'||s.band==='ckd4'){
+      const why=[]; if(s.dial==='yes'&&ok(s.dialM)&&s.dialM>=12) why.push('prolonged dialysis (&gt;1 y: bone oxalosis severe)'); if(s.oxAny) why.push('systemic oxalosis'); if(s.small) why.push('small recipient / anatomy / instability');
+      if(why.length){st='rec';w=['<b>Favoured</b>: '+why.join('; ')];}
+      else {st='con';w=['Alternative to CLKT when tissue oxalate burden is high or a combined operation is not feasible'];}
+      w.push('LT first stops production, then intensive dialysis clears tissue stores before KT, lowering graft injury');
+    }
+    else if(s.band==='lt40'){st=s.small?'con':'na';w=[s.small?'Combined operation may not be feasible: consider staging':'CLKT preferred at this stage unless the patient is small or unstable'];}
+    else {st='na';w=['Not relevant at this GFR'];}
+    add('Transplant','Sequential: liver first, then kidney',st,w);
+  }
+
+  // KT + RNAi
+  {
+    let st,w=[];
+    if(s.dx==='other'){st='cau';w=['PH2: isolated KT has been the usual approach, but immediate recurrence and graft loss are reported'];}
+    else if(s.dx!=='gen'){st='no';w=[dxMsg];}
+    else if(!s.band){st='na';w=[noBand];}
+    else if(!s.lowGFR){st='na';w=['Kidney function not yet failing'];}
+    else if(s.access==='no'){st='no';w=['RNAi not accessible'];}
+    else {
+      st='con';w=['Promising short and mid-term results; <b>expert centres only</b>, with families told the risks',
+        'Before: dialysis to remove systemic deposits. Hours to days after: prophylactic dialysis, hyperhydration, alkalinisation, pyridoxine. Weeks to months after: stores clear through the graft',
+        'No consensus "safe" plasma oxalate for KT; published 10&ndash;72 &micro;mol/L'+(ok(s.pox)?' (this patient '+f(s.pox,0)+(s.pox<=72?': within':': above')+' that range)':'')];
+      if(s.heavy){st='cau';w.unshift('<b>Heavy systemic oxalate burden</b>: a new graft will face prolonged mobilised oxalate');}
+      if(s.priorKT){st='cau';w.unshift('<b>Previous graft recurrence</b>');}
+      if(s.band==='lt40') w.push('Timing: as kidney failure approaches');
+      if(s.onRnai&&ok(s.rnaiUox)&&s.rnaiUox>=0.5) {st='cau';w.unshift('Current RNAi response inadequate');}
+    }
+    add('Transplant','Isolated kidney transplant + RNAi',st,w);
+  }
+
+  // KT alone
+  {
+    let st,w=[];
+    if(s.dx==='other'){st='con';w=['PH2: has been the recommended approach; recurrence reported'];}
+    else if(s.dx!=='gen'){st='no';w=[dxMsg];}
+    else if(!s.band){st='na';w=[noBand];}
+    else if(!(s.band==='kf'||s.band==='ckd4')){st='na';w=['Kidney function not failing'];}
+    else if(s.responder||s.favGeno||s.late){
+      st='con';const r=[];if(s.responder)r.push('pyridoxine responder');if(s.favGeno)r.push('homozygous '+(s.geno==='g170r'?'G170R':'F152I'));if(s.late)r.push('late-onset adult form');
+      w=['Selected cases only: '+r.join(', '),'Needs intensive peri-transplant medical therapy, including pyridoxine'];
+      if(s.priorKT){st='cau';w.unshift('<b>Previous graft recurrence</b>');}
+    }
+    else {st='no';w=['Largely replaced by CLKT: graft lost to oxalate in many','Children: 1/3/5-y graft survival 46/28/14% (vs 95/90/85% without PH)','EDTA (pre-1990): 3-y graft 23% living, 17% deceased donor'];}
+    add('Transplant','Isolated kidney transplant without RNAi',st,w);
+  }
+  return O;
+}
+
+function renderMatrix(O){
+  let h='',g='';
+  O.forEach(o=>{
+    if(o.grp!==g){g=o.grp;h+=`<tr class="grp"><td colspan="3">${g}</td></tr>`;}
+    h+=`<tr><td class="optname">${o.name}</td><td><span class="pill ${o.st}">${PILL[o.st]}</span></td><td><ul>${o.why.map(x=>'<li>'+x+'</li>').join('')}</ul></td></tr>`;
+  });
+  $('matrix').innerHTML=h;
+}
+
+function bestTx(O){
+  const tx=O.filter(o=>o.grp==='Transplant');
+  return tx.find(o=>o.st==='rec')||tx.find(o=>o.st==='con')||null;
+}
+
+function renderBanner(s,O){
+  const B=$('banner'); B.className='banner';
+  if(!s.dx&&!s.band){B.innerHTML='<h3>Start with diagnosis and kidney status</h3><p>Results update as you enter each value.</p>';$('decide').classList.add('hide');return;}
+  if(s.dx==='other'){B.className='banner b-w';B.innerHTML='<h3>PH2 / PH3: outside this tool\'s main pathway</h3><p>General measures apply. Pyridoxine is not effective in PH2; PH3 rarely reaches kidney failure. Transplant choice in PH2 is uncertain (isolated KT traditionally; LKT case reports).</p>';}
+  else {
+    const T={
+      pres:['b-pres','Preserved kidney function (eGFR &gt;60): medical therapy phase','General measures + pyridoxine trial + RNAi. Liver transplant not indicated without documented progression.'],
+      w4060:['b-w','eGFR 40&ndash;60: maximise medical therapy','Preemptive isolated LT is debated only for progressive disease despite maximal therapy.'],
+      lt40:['b-lt40','eGFR &lt;40: oxalate retention threshold','Plasma oxalate starts to rise. CLKT gives the best results when done now, before marked tissue deposition.'],
+      ckd4:['b-ckd4','eGFR &lt;30: systemic oxalosis risk','Use plasma oxalate rather than urine values. Make the transplant decision and prepare dialysis access now.'],
+      kf:['b-kf','Kidney failure','Intensive dialysis now, then a transplant strategy: CLKT, sequential, or KT + RNAi at an expert centre.']
+    };
+    if(s.band){const t=T[s.band];B.className='banner '+t[0];B.innerHTML=`<h3>${t[1]}</h3><p>${t[2]}${s.dx==='clin'?' <b>Genetic confirmation pending: needed before any liver-based option.</b>':''}${!s.dx?' <b>Select diagnostic status.</b>':''}</p>`;}
+    else B.innerHTML='<h3>Enter eGFR or dialysis status</h3><p>Diagnosis recorded.</p>';
+  }
+  // decision point
+  let d='';
+  if(s.dx==='gen'||s.dx==='clin'){
+    const g=s.dial==='yes'?'On dialysis'+(ok(s.dialM)?' '+f(s.dialM,0)+' mo':''):ok(s.egfr)?'eGFR '+f(s.egfr,0):'';
+    if(s.band==='pres'||s.band==='w4060'){
+      const p = s.pyrResp===true?'Pyridoxine responder ('+f(s.pyrRed,0)+'% fall &gt;30%)': s.pyrResp===false?'Pyridoxine non-responder ('+f(s.pyrRed,0)+'%)':'Pyridoxine response not yet known';
+      const r = s.onRnai&&ok(s.rnaiUox)?' + U-ox on RNAi '+f(s.rnaiUox,2)+(s.rnaiUox<0.5?' (&lt;0.5: at target)':' (&ge;0.5: above target)'):'';
+      d=`${g} (&ge;40) + ${p}${r}, so medical therapy is the treatment`+(s.band==='w4060'&&s.prog?'; with documented progression, preemptive LT can go to MDT':'');
+    } else if(s.band){
+      const b=bestTx(O);
+      d=`${g} (&lt;40) + ${s.dx==='gen'?'confirmed PH1':'PH1 not yet confirmed'}`+(s.heavy?' + heavy oxalate burden':'')+(s.small?' + small/unstable':'')+(b?`, pointing to <u>${b.name}</u>`:', so confirm the genotype first');
+    }
+  }
+  if(d){$('decide').classList.remove('hide');$('decideTxt').innerHTML=d;} else $('decide').classList.add('hide');
+}
+
+function renderPath(s,O){
+  if(!s.dx&&!s.band){$('path').innerHTML='<p class="empty">Enter diagnosis and eGFR or dialysis status.</p>';return;}
+  const L=[];
+  if(s.dx==='clin'||!s.dx) L.push('<b>Confirm the type</b>: NGS panel for AGXT, GRHPR and HOGA1. Do not delay general measures.');
+  if(s.obst) L.push('<b>Obstructing stone</b>: decompress first (nephrostomy, ureteroscopy or JJ stent). Avoid open surgery and ESWL.');
+  if(s.band==='kf') L.push('<b>Intensive dialysis now</b> (about 5 h daily HD, nocturnal, or HD + PD).');
+  L.push('<b>General measures</b>: fluids &gt;3 L/1.73 m&sup2;/day, '+(s.hiK?'sodium':'potassium')+' citrate, diet; doses below.');
+  if(s.dx!=='other'){
+    if(s.pyr==='done'&&s.pyrResp!==null) L.push(s.pyrResp?'<b>Continue pyridoxine</b> (responder).':'<b>Stop pyridoxine</b> (non-responder).');
+    else if(s.pyr==='ongoing') L.push('<b>Pyridoxine</b>: complete the trial and repeat 24-h U-oxalate at 3&ndash;6 months.');
+    else L.push('<b>Start pyridoxine trial</b> 5 mg/kg/day for 3&ndash;6 months.');
+    const r=O.find(o=>o.name.startsWith('RNAi'));
+    if(s.access==='no') L.push('<b>RNAi not accessible</b>: rely on symptomatic management; plan transplant earlier.');
+    else if(s.dx==='gen') L.push(s.onRnai?(r.st==='cau'?'<b>RNAi response inadequate</b>: review dosing with an expert centre.':'<b>Continue RNAi</b>; U-oxalate every 3 months.'):'<b>Start lumasiran</b> (first-line); nedosiran is the alternative.');
+  }
+  if(s.dx!=='other'){
+    if(s.band==='pres') L.push('<b>Monitor</b>: 24-h U-oxalate every 3 months (target &lt;0.5), creatinine, ultrasound.');
+    if(s.band==='w4060') L.push(s.prog?'<b>MDT discussion</b>: preemptive isolated LT versus continued medical therapy (see matrix).':'<b>Monitor closely</b>: every 3 months; plan transplant work-up if GFR trends toward 40.');
+    if(s.lowGFR){
+      const b=bestTx(O);
+      L.push('<b>Transplant evaluation now</b>'+(b?': leading option <u>'+b.name+'</u>':'')+'. Refer to an expert PH transplant centre.');
+      L.push('<b>Systemic oxalosis work-up</b>: ECG and echo, slit-lamp eye exam, bone density, Hb.');
+    }
+  }
+  $('path').innerHTML='<ol class="path">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+}
+
+function renderDoses(s){
+  const w=s.wt, b=s.bsa;
+  if(!ok(w)){$('doses').innerHTML='<p class="empty">Enter weight (and height for BSA-based doses).</p>';return;}
+  let h='<div class="dose">';
+  h+= ok(b)? `<div><b>Fluid &ge; ${f(3*b/1.73,2)} L/day</b><span>&gt;3 L/1.73 m&sup2;/day, spread around the clock${ok(s.age)&&s.age<5?'; consider gastrostomy':''}${s.band==='kf'?'. On dialysis: depends on residual urine output':''}</span></div>`
+            : `<div><b>Fluid</b><span>&gt;3 L/1.73 m&sup2;/day: add height for the volume</span></div>`;
+  const cit=0.15*w;
+  h+=`<div><b>${s.hiK?'Sodium citrate (K raised)':'Potassium citrate'} ${f(cit,2)} g/day</b><span>0.15 g/kg/day in 2&ndash;3 doses: ${f(cit/2,2)} g x2 or ${f(cit/3,2)} g x3</span></div>`;
+  h+=`<div class="${s.hiP?'strike':''}"><b>Neutral phosphate ${f(20*w,0)}&ndash;${f(30*w,0)} mg/day</b><span>20&ndash;30 mg/kg/day in 2&ndash;3 doses; selective use. ${s.hiP?'<br><b style="display:inline;color:var(--r)">STOP: hyperphosphataemia</b>':'Check phosphate if GFR falls'}</span></div>`;
+  h+= ok(b)? `<div><b>Magnesium oxide ${f(500*b,0)} mg/day</b><span>500 mg/m&sup2;/day in 2&ndash;3 doses; selective use</span></div>` : `<div><b>Magnesium oxide</b><span>500 mg/m&sup2;/day: add height</span></div>`;
+  if(s.dx!=='other') h+=`<div><b>Pyridoxine ${f(5*w,0)} mg/day</b><span>5 mg/kg/day in 1&ndash;2 doses; this is the ceiling (neuropathy)</span></div>`;
+  if(s.dx==='gen'&&s.access!=='no') h+=`<div><b>Lumasiran</b><span>Weight-based, quarterly after loading; monthly if response is inadequate (expert). Check the label for this weight.</span></div>`;
+  h+='</div>';
+  $('doses').innerHTML=h;
+}
+
+function renderMon(s){
+  const L=[];
+  L.push('<b>Response</b>: 24-h U-oxalate every 3 months when stable, more often if unstable; keep it &lt;0.5 mmol/1.73 m&sup2;/day.');
+  if(s.KF) L.push('<b>On dialysis</b>: follow plasma oxalate; on RNAi expect a plateau around 60&ndash;70 &micro;mol/L. Pox is raised in any dialysis patient.');
+  L.push('<b>Stones</b>: intervene for obstruction with nephrostomy, ureteroscopy or JJ stent. Avoid open surgery (can precipitate AKI) and ESWL (nephrocalcinosis). Repeated procedures add kidney injury.');
+  if(s.nc) L.push('<b>Nephrocalcinosis present</b>: the strongest risk factor for losing kidney function (with homozygous null AGXT); stone number is not.');
+  if(s.geno==='null') L.push('<b>Homozygous null AGXT</b>: high-risk genotype for progression.');
+  L.push('<b>Baseline after diagnosis</b>: creatinine/eGFR, kidney ultrasound, ECG + echo, PTH/Ca/PO4/ALP/HCO3, TSH + free T4, Hb, height (children), hypogonadism screen (adults). If systemic oxalosis: slit-lamp eye exam, bone density.');
+  $('mon').innerHTML='<ul class="plain">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+}
+
+function renderPost(s){
+  if(!(s.lowGFR||s.band==='w4060')||s.dx==='other'){$('postCard').classList.add('hide');return;}
+  $('postCard').classList.remove('hide');
+  const L=[
+    'Tissue oxalate mobilises once a kidney works: <b>U-oxalate can stay high for 2 years or more</b>, even after CLKT.',
+    'Continue high fluids and crystallisation inhibitors (citrate, phosphate, MgO) until U-oxalate is normal; pyridoxine in responders.',
+    'Bilateral native nephrectomy at transplant reduces oxalate stores.',
+    'Liver graft: total native hepatectomy is needed; auxiliary grafting leaves oxalate-producing liver behind.',
+    'KT + RNAi pathway: dialysis before KT; prophylactic dialysis, hyperhydration and alkalinisation in the first hours to days; follow-up through the months of clearance.',
+    'Transplant only at a centre experienced in both transplantation and PH.'];
+  $('post').innerHTML='<ul class="plain">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+}
+
+function toggles(){
+  $('dialBox').classList.toggle('hide',val('dial')!=='yes');
+  $('pyrBox').classList.toggle('hide',val('pyr')!=='done');
+  $('rnaiBox').classList.toggle('hide',!(val('rnai')==='lum'||val('rnai')==='ned'));
+}
+
+function render(){
+  toggles();
+  const s=state();
+  const O=options(s);
+  renderTiles(s); renderBanner(s,O); renderPath(s,O); renderMatrix(O); renderDoses(s); renderMon(s); renderPost(s);
+}
+
+function resetAll(){
+  document.querySelectorAll('input[type=number]').forEach(i=>i.value='');
+  document.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);
+  document.querySelectorAll('select').forEach(sl=>sl.selectedIndex=0);
+  render(); window.scrollTo(0,0);
+}
+
+document.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',render);el.addEventListener('change',render);});
+render();
+</script>
+</body>
+</html>

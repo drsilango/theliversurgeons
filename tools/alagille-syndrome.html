@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/gate.js"></script>
+<meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alagille Syndrome: Evaluation and Treatment Tool</title>
+<style>
+:root{--navy:#0f2a44;--teal:#0e7c86;--tl:#e6f4f5;--bg:#f4f6f9;--card:#fff;--line:#dde3ea;--txt:#1d2733;--mut:#5b6876;
+--g:#1f8a4c;--gl:#e7f5ec;--b:#2463b5;--bl:#e8f0fb;--a:#a86a12;--al:#fdf4e3;--r:#c0392b;--rl:#fbeaea;--n:#6b7785;--nl:#eef1f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.45}
+header{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;padding:18px 22px}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;opacity:.85;font-size:13px}
+.toolbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.toolbar button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+.toolbar button:hover{background:rgba(255,255,255,.28)}
+main{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:18px;padding:18px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.step{background:var(--teal);color:#fff;border-radius:50%;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.phase{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--teal);margin:4px 0 8px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input[type=number],select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:14px;background:#fff;color:var(--txt)}
+input:focus,select:focus{outline:2px solid var(--tl);border-color:var(--teal)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:6px 0;cursor:pointer}
+.chk input{margin-top:3px}
+.hint{font-size:12px;color:var(--mut);margin-top:3px}
+.sub{font-size:12px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 2px}
+.hide{display:none}
+.banner{border-radius:10px;padding:14px 16px;margin-bottom:14px;border-left:6px solid var(--n);background:var(--nl)}
+.banner h3{margin:0 0 4px;font-size:17px}
+.banner p{margin:0;font-size:13.5px}
+.b-g{border-color:var(--g);background:var(--gl)}.b-b{border-color:var(--b);background:var(--bl)}
+.b-a{border-color:var(--a);background:var(--al)}.b-r{border-color:var(--r);background:var(--rl)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fbfcfd}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.tile .v{font-size:19px;font-weight:700;color:var(--navy);margin:2px 0}
+.tile .i{font-size:12.5px;color:var(--mut)}
+.tile.warn{border-color:#efc27a;background:var(--al)}.tile.bad{border-color:#e9a3a3;background:var(--rl)}.tile.ok{border-color:#9fd4b3;background:var(--gl)}
+.decide{border:2px solid var(--teal);background:var(--tl);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.decide .lbl{font-size:11.5px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.6px}
+.decide .txt{font-size:15.5px;font-weight:600;color:var(--navy);margin-top:3px}
+ol.path{margin:4px 0 0;padding-left:22px}ol.path li{margin:6px 0}
+.urg{color:var(--r);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+tr.grp td{background:var(--nl);font-weight:700;color:var(--navy);font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;padding:6px 8px}
+td ul{margin:0;padding-left:16px}td li{margin:2px 0}
+.pill{display:inline-block;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+.rec{background:var(--gl);color:var(--g);border:1px solid #9fd4b3}.con{background:var(--bl);color:var(--b);border:1px solid #a9c4ec}
+.cau{background:var(--al);color:var(--a);border:1px solid #efc27a}.no{background:var(--rl);color:var(--r);border:1px solid #e9a3a3}
+.na{background:var(--nl);color:var(--n);border:1px solid #cfd6dd}.urgp{background:var(--r);color:#fff;border:1px solid var(--r)}
+.optname{font-weight:600;color:var(--navy);min-width:140px}
+.ladder{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.rung{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;background:#fbfcfd}
+.rung.done{background:var(--gl);border-color:#9fd4b3;color:var(--g)}
+.rung.next{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+.rung.skip{opacity:.45}
+.dose{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.dose div{border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.dose b{display:block;color:var(--navy)}.dose span{font-size:12.5px;color:var(--mut)}
+.empty{color:var(--mut);font-style:italic;font-size:13.5px}
+ul.plain{margin:4px 0 0;padding-left:18px}ul.plain li{margin:4px 0}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.refs{font-size:12.5px;color:var(--mut)}.refs ol{padding-left:18px}
+footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:var(--mut)}
+@media print{header .toolbar{display:none}main{grid-template-columns:1fr}.inputs{display:none}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Alagille Syndrome &mdash; Evaluation and Treatment Tool</h1>
+  <p>Step 1: what to evaluate next, from the presentation and results so far. Step 2: treatment for each problem found, including when to refer for liver transplant. Royal Care Liver Transplant Unit.</p>
+  <div class="toolbar"><a href="/" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 14px;border-radius:6px;font-size:13px;text-decoration:none">&larr; All tools</a><button onclick="resetAll()">Reset</button><button onclick="window.print()">Print / Save PDF</button></div>
+</header>
+
+<main>
+<section class="inputs">
+  <div class="phase">Phase A &middot; Evaluation</div>
+
+  <div class="card">
+    <h2><span class="step">1</span>Presentation</h2>
+    <div class="row3">
+      <div><label for="age">Age</label><input type="number" id="age" min="0" step="0.1"></div>
+      <div><label for="ageU">Unit</label><select id="ageU"><option value="m">months</option><option value="y">years</option></select></div>
+      <div><label for="wt">Weight (kg)</label><input type="number" id="wt" min="0" step="0.1"></div>
+    </div>
+    <label for="pres">How did the patient present?</label>
+    <select id="pres">
+      <option value="">&mdash; select &mdash;</option>
+      <option value="inf">Cholestatic infant (conjugated hyperbilirubinaemia)</option>
+      <option value="late">Cholestasis later in infancy / childhood / adulthood (jaundice, pruritus)</option>
+      <option value="rel">Asymptomatic first-degree relative of a known proband</option>
+      <option value="other">Other suggestive feature (e.g. branch PA stenosis, butterfly vertebra, embryotoxon)</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="famHx"> Parent or sibling with Alagille syndrome</label>
+
+    <div id="baBox" class="hide">
+      <label for="ba">Biliary atresia (BA) work-up</label>
+      <select id="ba">
+        <option value="">&mdash;</option>
+        <option value="notyet">Not yet started</option>
+        <option value="inprog">In progress (US / HIDA / biopsy / cholangiogram)</option>
+        <option value="excl">BA excluded</option>
+        <option value="ba">Findings suggest BA</option>
+      </select>
+    </div>
+    <div id="relBox" class="hide row">
+      <div><label for="probVar">Proband's variant</label>
+        <select id="probVar"><option value="">&mdash;</option><option value="known">Identified</option><option value="unknown">Not identified / unknown</option></select></div>
+      <div><label for="relTest">Targeted test in relative</label>
+        <select id="relTest"><option value="">&mdash;</option><option value="notdone">Not done</option><option value="pos">Carries variant</option><option value="neg">Does not carry variant</option></select></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span>Diagnosis</h2>
+    <label for="gen">Genetic testing (NGS cholestasis panel, JAG1 / NOTCH2 sequencing + del/dup)</label>
+    <select id="gen">
+      <option value="">&mdash; select &mdash;</option>
+      <option value="notsent">Not sent</option>
+      <option value="pending">Sent, pending</option>
+      <option value="jag1">Pathogenic JAG1 variant</option>
+      <option value="notch2">Pathogenic NOTCH2 variant</option>
+      <option value="vus">Variant of uncertain significance</option>
+      <option value="neg">Negative</option>
+    </select>
+    <label for="bx">Liver biopsy</label>
+    <select id="bx">
+      <option value="">&mdash;</option>
+      <option value="notdone">Not done</option>
+      <option value="paucity">Bile duct paucity (duct:portal tract ratio &lt;0.5)</option>
+      <option value="nopauc">No paucity</option>
+      <option value="bafeat">Ductular proliferation / giant cell hepatitis</option>
+    </select>
+    <div class="sub">Classic clinical criteria (besides paucity)</div>
+    <label class="chk"><input type="checkbox" class="crit" id="cCh"> Chronic cholestasis</label>
+    <label class="chk"><input type="checkbox" class="crit" id="cCa"> Cardiac disease (branch PA stenosis, TOF, septal defect, PDA, coarctation)</label>
+    <label class="chk"><input type="checkbox" class="crit" id="cEy"> Ocular (posterior embryotoxon, optic disc drusen)</label>
+    <label class="chk"><input type="checkbox" class="crit" id="cSk"> Skeletal (butterfly vertebrae)</label>
+    <label class="chk"><input type="checkbox" class="crit" id="cFa"> Characteristic facies (broad forehead, deep-set eyes, pointed chin)</label>
+    <div class="sub">Common but not in the classic criteria</div>
+    <label class="chk"><input type="checkbox" id="cKi"> Kidney anomaly (dysplasia, mesangiolipidosis, RTA)</label>
+    <label class="chk"><input type="checkbox" id="cVa"> Vascular anomaly</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">3</span>Work-up already done</h2>
+    <div class="hint">Tick what is complete. Anything unticked appears as a next step.</div>
+    <div id="wk"></div>
+  </div>
+
+  <div class="phase">Phase B &middot; Findings for treatment</div>
+
+  <div class="card">
+    <h2><span class="step">4</span>Liver</h2>
+    <div class="row">
+      <div><label for="tb">Total bilirubin (mg/dL)</label><input type="number" id="tb" min="0" step="0.1"></div>
+      <div><label for="db">Direct bilirubin (mg/dL)</label><input type="number" id="db" min="0" step="0.1"></div>
+    </div>
+    <div class="row">
+      <div><label for="chol">Cholesterol (mg/dL)</label><input type="number" id="chol" min="0" step="1"></div>
+      <div><label for="sba">Serum bile acids (&micro;mol/L)</label><input type="number" id="sba" min="0" step="1"></div>
+    </div>
+    <label for="tb612">Median total bilirubin at 6&ndash;12 months of age (mg/dL)</label>
+    <input type="number" id="tb612" min="0" step="0.1">
+    <label class="chk"><input type="checkbox" id="persist"> Cholestasis persisting or worsening through early childhood</label>
+    <label class="chk"><input type="checkbox" id="cirr"> Cirrhosis</label>
+    <label class="chk"><input type="checkbox" id="hyps"> Splenomegaly / thrombocytopenia (hypersplenism)</label>
+    <label class="chk"><input type="checkbox" id="var"> Oesophageal varices</label>
+    <label class="chk"><input type="checkbox" id="vbleed"> Variceal bleeding needing intervention</label>
+    <label class="chk"><input type="checkbox" id="asc"> Ascites needing therapy</label>
+    <label class="chk"><input type="checkbox" id="nod"> Liver nodule on imaging / raised AFP</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">5</span>Complications of cholestasis</h2>
+    <label for="pru">Pruritus</label>
+    <select id="pru">
+      <option value="">&mdash;</option>
+      <option value="0">None</option>
+      <option value="1">Mild, not troublesome</option>
+      <option value="2">Problematic: disturbs sleep or daily life</option>
+      <option value="3">Intractable despite escalated therapy</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="xan"> Xanthomas</label>
+    <label class="chk"><input type="checkbox" id="fsv"> Fat-soluble vitamin deficiency</label>
+    <label class="chk"><input type="checkbox" id="fsvRef"> FSV deficiency persisting despite supplementation</label>
+    <label for="gro">Growth (on Alagille-specific charts)</label>
+    <select id="gro"><option value="">&mdash;</option><option value="ok">Adequate</option><option value="mod">Faltering</option><option value="sev">Severe faltering / pubertal delay</option></select>
+    <label class="chk"><input type="checkbox" id="bone"> Fragility fracture / metabolic bone disease</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">6</span>Current treatment</h2>
+    <div class="row">
+      <div>
+        <label class="chk"><input type="checkbox" id="mUd"> UDCA</label>
+        <label class="chk"><input type="checkbox" id="mAh"> Antihistamine</label>
+        <label class="chk"><input type="checkbox" id="mRi"> Rifampin</label>
+        <label class="chk"><input type="checkbox" id="mMa"> Maralixibat</label>
+        <label class="chk"><input type="checkbox" id="mOd"> Odevixibat</label>
+      </div>
+      <div>
+        <label class="chk"><input type="checkbox" id="mNa"> Naltrexone</label>
+        <label class="chk"><input type="checkbox" id="mSe"> Sertraline</label>
+        <label class="chk"><input type="checkbox" id="mBs"> Bile acid sequestrant</label>
+        <label class="chk"><input type="checkbox" id="mFs"> FSV supplements</label>
+        <label class="chk"><input type="checkbox" id="mSt"> Statin</label>
+      </div>
+    </div>
+    <div id="ibatBox" class="hide">
+      <div class="sub">On IBAT inhibitor</div>
+      <label class="chk"><input type="checkbox" id="i48"> On it for &ge;48 weeks</label>
+      <label class="chk"><input type="checkbox" id="iPr"> Pruritus score improved by &gt;1 point</label>
+      <label class="chk"><input type="checkbox" id="iAlt"> ALT rising on treatment</label>
+      <label class="chk"><input type="checkbox" id="iDia"> Diarrhoea</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">7</span>Heart, kidney, brain</h2>
+    <div class="row">
+      <div><label for="card">Cardiac lesion</label>
+        <select id="card"><option value="">&mdash;</option><option value="none">None</option><option value="pps">Branch PA stenosis</option><option value="tof">Tetralogy of Fallot</option><option value="oth">Other CHD</option><option value="cx">Complex CHD / cardiac failure</option></select></div>
+      <div><label for="cRep">Repair status</label>
+        <select id="cRep"><option value="">&mdash;</option><option value="na">Not needed</option><option value="done">Repaired</option><option value="pend">Needs repair</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="egfr">eGFR (mL/min/1.73 m&sup2;)</label><input type="number" id="egfr" min="0" step="1"></div>
+      <div><label for="mra">Brain MRI/MRA</label>
+        <select id="mra"><option value="">&mdash;</option><option value="notdone">Not done</option><option value="norm">Normal</option><option value="abn">Vascular anomaly</option></select></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="neuro"> Head injury or new neurological symptoms now</label>
+    <label class="chk"><input type="checkbox" id="papil"> Papilloedema</label>
+    <label class="chk"><input type="checkbox" id="ear"> Recurrent otitis media / hearing concern</label>
+    <div class="sub">Living-donor liver transplant</div>
+    <label for="donor">Candidate related donor</label>
+    <select id="donor"><option value="">&mdash; none yet &mdash;</option><option value="nt">Identified, not genetically tested</option><option value="neg">Tested: no JAG1 variant</option><option value="pos">Tested: carries JAG1 variant</option></select>
+  </div>
+</section>
+
+<section>
+  <div id="banner" class="banner"><h3>Start with the presentation</h3><p>Results update as you enter each value.</p></div>
+  <div id="decide" class="decide hide"><div class="lbl">Decision point</div><div class="txt" id="decideTxt"></div></div>
+
+  <div class="card"><h2>Next evaluation steps</h2><div id="next"><p class="empty">Select the presentation.</p></div></div>
+
+  <div class="card"><h2>Snapshot</h2><div class="tiles" id="tiles"></div></div>
+
+  <div class="card">
+    <h2>Treatment for each problem</h2>
+    <div class="legend"><span class="pill urgp">Urgent</span><span class="pill rec">Recommended</span><span class="pill con">Consider</span><span class="pill cau">Caution</span><span class="pill no">Not suitable</span><span class="pill na">Not indicated now</span></div>
+    <table><thead><tr><th>Problem</th><th>Status</th><th>What to do</th></tr></thead><tbody id="matrix"></tbody></table>
+  </div>
+
+  <div class="card"><h2>Pruritus ladder</h2><div id="ladder"></div></div>
+
+  <div class="card"><h2>IBAT inhibitor doses for this patient</h2><div id="doses"></div></div>
+
+  <div class="card" id="txCard"><h2>Liver transplant: referral and pre-transplant checklist</h2><div id="tx"></div></div>
+
+  <div class="card refs">
+    <h2>References</h2>
+    <ol>
+      <li>Kohut TJ, Loomes KM. Alagille syndrome. UpToDate (topic last updated May 06, 2026; literature review current through Nov 2026).</li>
+      <li>Vandriel SM, Li LT, She H, et al. Natural history of liver disease in a large international cohort of children with Alagille syndrome: results from the GALA study. Hepatology 2023;77:512.</li>
+      <li>Kamath BM, Munoz PS, Bab N, et al. A longitudinal study to identify laboratory predictors of liver disease outcome in Alagille syndrome. J Pediatr Gastroenterol Nutr 2010;50:526.</li>
+      <li>Gonzales E, Hardikar W, Stormon M, et al. Efficacy and safety of maralixibat in Alagille syndrome and cholestatic pruritus (ICONIC). Lancet 2021;398:1581.</li>
+      <li>Ovchinsky N, Aumar M, Baker A, et al. Efficacy and safety of odevixibat in Alagille syndrome (ASSERT). Lancet Gastroenterol Hepatol 2024;9:632.</li>
+      <li>Sokol RJ, Gonzales EM, Kamath BM, et al. Predictors of 6-year event-free survival in Alagille syndrome patients treated with maralixibat. Hepatology 2023;78:1698.</li>
+      <li>Kaye AJ, Rand EB, Munoz PS, et al. Effect of Kasai procedure on hepatic outcome in Alagille syndrome. J Pediatr Gastroenterol Nutr 2010;51:319.</li>
+      <li>Ayoub MD, Bakhsh AA, Vandriel SM, et al. Management of adults with Alagille syndrome. Hepatol Int 2023;17:1098.</li>
+      <li>Kasahara M, Kiuchi T, Inomata Y, et al. Living-related liver transplantation for Alagille syndrome. Transplantation 2003;75:2147.</li>
+    </ol>
+    <p>Decision support only. Cut-offs and outcome figures come from the sources above. Doses other than the two IBAT inhibitors are not given here: use your unit formulary. Check IBAT inhibitor labels for local approval.</p>
+  </div>
+</section>
+</main>
+<footer>Alagille Syndrome Evaluation and Treatment Tool &middot; single-file, works offline &middot; Royal Care Liver Transplant Unit, Coimbatore</footer>
+
+<script>
+const WK=[
+ ['w_gen','General labs: CBC, electrolytes, BUN, creatinine'],
+ ['w_lft','Liver panel: AST, ALT, GGT, coagulation, total/direct bilirubin, cholesterol, triglycerides, serum bile acids'],
+ ['w_fsv','Fat-soluble vitamin levels (A, D, E, K)'],
+ ['w_lus','Liver ultrasound'],
+ ['w_kus','Kidney ultrasound'],
+ ['w_spi','Spine X-ray, AP view (butterfly vertebrae)'],
+ ['w_ech','Cardiology review + echocardiogram'],
+ ['w_eye','Ophthalmology: posterior embryotoxon, optic disc drusen, papilloedema'],
+ ['w_nut','Nutrition assessment (Alagille-specific growth charts)'],
+ ['w_hep','Hepatology review (&plusmn; liver biopsy)'],
+ ['w_mri','Brain MRI/MRA screen (once possible without sedation)']
+];
+const $id=id=>document.getElementById(id);
+$id('wk').innerHTML=WK.map(w=>`<label class="chk"><input type="checkbox" id="${w[0]}"> ${w[1]}</label>`).join('');
+
+const num=id=>{const x=parseFloat($id(id).value);return isFinite(x)?x:NaN};
+const val=id=>$id(id).value;
+const on=id=>$id(id).checked;
+const ok=x=>isFinite(x);
+const f=(x,d=1)=>ok(x)?String(+x.toFixed(d)):'&ndash;';
+const PILL={urg:'Urgent',rec:'Recommended',con:'Consider',cau:'Caution',no:'Not suitable',na:'Not indicated now'};
+
+function state(){
+  const s={};
+  const a=num('age'); s.ageY=ok(a)?(val('ageU')==='m'?a/12:a):NaN; s.wt=num('wt');
+  s.pres=val('pres'); s.famHx=on('famHx'); s.ba=val('ba'); s.probVar=val('probVar'); s.relTest=val('relTest');
+  s.gen=val('gen'); s.bx=val('bx');
+  s.crit={chol:on('cCh'),card:on('cCa'),eye:on('cEy'),skel:on('cSk'),face:on('cFa')};
+  s.nCrit=Object.values(s.crit).filter(Boolean).length;
+  s.kid=on('cKi'); s.vasc=on('cVa');
+  s.paucity=s.bx==='paucity';
+  s.clinMet=s.paucity&&s.nCrit>=3;
+  s.wk={}; WK.forEach(w=>s.wk[w[0]]=on(w[0]));
+  s.tb=num('tb'); s.db=num('db'); s.chol=num('chol'); s.sba=num('sba'); s.tb612=num('tb612');
+  ['persist','cirr','hyps','var','vbleed','asc','nod','xan','fsv','fsvRef','bone','i48','iPr','iAlt','iDia','neuro','papil','ear'].forEach(k=>s[k]=on(k));
+  s.pru=val('pru')===''?null:+val('pru'); s.gro=val('gro');
+  s.m={ud:on('mUd'),ah:on('mAh'),ri:on('mRi'),ma:on('mMa'),od:on('mOd'),na:on('mNa'),se:on('mSe'),bs:on('mBs'),fs:on('mFs'),st:on('mSt')};
+  s.ibat=s.m.ma||s.m.od;
+  s.card=val('card'); s.cRep=val('cRep'); s.egfr=num('egfr'); s.mra=val('mra'); s.donor=val('donor');
+  s.genPos=s.gen==='jag1'||s.gen==='notch2'||(s.pres==='rel'&&s.relTest==='pos');
+  // diagnostic state
+  if(s.pres==='rel'&&s.probVar==='known'&&s.relTest==='neg'&&!s.genPos) s.dx='relneg';
+  else if(s.genPos) s.dx='gen';
+  else if(s.clinMet) s.dx='clin';
+  else if(s.pres==='rel'&&s.probVar==='known'&&s.relTest!=='pos') s.dx='reltest';
+  else if(s.gen==='vus') s.dx='vus';
+  else if(s.gen==='neg') s.dx= s.paucity?'paucneg':'neg';
+  else if(s.pres) s.dx='suspect';
+  else s.dx=null;
+  s.algs = s.dx==='gen'||s.dx==='clin';
+  s.likely = s.algs || ((s.dx==='suspect'||s.dx==='vus')&&(s.nCrit>=2||s.famHx||s.paucity));
+  s.baGate = s.pres==='inf' && s.ba!=='excl';
+  s.cholestatic = s.crit.chol || (ok(s.db)&&s.db>1) || s.pres==='inf' || s.pres==='late';
+  s.severe=[ok(s.tb)&&s.tb>6.5, ok(s.db)&&s.db>4.5, ok(s.chol)&&s.chol>520];
+  s.nSev=s.severe.filter(Boolean).length;
+  s.pht = s.hyps||s.var||s.vbleed||s.asc;
+  return s;
+}
+
+function toggles(){
+  const p=val('pres');
+  $id('baBox').classList.toggle('hide',p!=='inf');
+  $id('relBox').classList.toggle('hide',p!=='rel');
+  $id('ibatBox').classList.toggle('hide',!(on('mMa')||on('mOd')));
+}
+
+/* ---------------- banner + decision ---------------- */
+function renderBanner(s){
+  const B=$id('banner');
+  const T={
+    gen:['b-g','Alagille syndrome confirmed (genetic)', (s.gen==='notch2'?'NOTCH2: few or no clinical features is more common. ':'')+'Complete the evaluation for associated anomalies, then treat each problem below.'],
+    clin:['b-g','Alagille syndrome: clinical diagnosis','Bile duct paucity + '+s.nCrit+' of 5 classic features. '+(s.gen==='neg'?'Genetics negative (about 2.5&ndash;3.4% of clinical cases): consider genome sequencing.':'Confirm genetically whenever possible.')],
+    reltest:['b-b','Relative of a proband: targeted test first','Test for the family variant. Do the full evaluation only if the relative carries it.'],
+    relneg:['b-g','Relative does not carry the family variant','This relative does not have the familial form; no Alagille-directed work-up on this basis.'],
+    vus:['b-a','Variant of uncertain significance','Correlate with clinical criteria. Functional data have reclassified some JAG1 VUS as likely pathogenic: ask the lab to review.'],
+    paucneg:['b-a','Duct paucity, genetics negative, criteria not met','Work through other causes of duct paucity before calling it non-syndromic paucity.'],
+    neg:['b-a','Genetics negative, criteria not met','Alagille syndrome unlikely on current data: evaluate other causes of cholestasis.'],
+    suspect:['b-b','Alagille syndrome suspected','Send genetics and start the evaluation for associated anomalies in parallel.']
+  };
+  if(s.baGate){
+    B.className='banner b-r';
+    B.innerHTML=`<h3>Cholestatic infant: exclude biliary atresia first</h3><p>BA outcomes depend on prompt diagnosis. ${s.ba==='ba'&&s.likely?'<b>BA-like findings with Alagille features: HIDA non-excretion, ductular proliferation and an unseen intrahepatic tree on cholangiogram all occur in Alagille. Kasai gives no benefit in Alagille and may worsen outcome.</b>':'Send Alagille genetics in parallel if there are syndromic features or a family history.'}</p>`;
+  } else if(s.dx&&T[s.dx]){
+    const t=T[s.dx]; B.className='banner '+t[0]; B.innerHTML=`<h3>${t[1]}</h3><p>${t[2]}</p>`;
+  } else {B.className='banner';B.innerHTML='<h3>Start with the presentation</h3><p>Results update as you enter each value.</p>';}
+
+  let d='';
+  if(s.baGate&&s.ba==='ba'&&s.likely) d='BA-like work-up + '+s.nCrit+' Alagille feature(s)'+(s.famHx?' + family history':'')+': genetics before Kasai';
+  else if(s.baGate) d='Cholestatic infant + BA not yet excluded: BA work-up is the first step';
+  else if(s.dx==='reltest') d='Relative + known proband variant: targeted genetic test before anything else';
+  else if(s.algs){
+    const tx=txIndications(s);
+    if(tx.length) d=`Alagille + ${tx.slice(0,3).join(', ')}${tx.length>3?' +'+(tx.length-3)+' more':''}: refer for liver transplant evaluation`;
+    else if(s.nSev>=2) d=`Alagille + ${s.nSev} of 3 severe-cholestasis markers (TB &gt;6.5, DB &gt;4.5, cholesterol &gt;520): likely sustained severe disease; follow closely for transplant indications`;
+    else if(s.pru>=2) d='Alagille + problematic pruritus: escalate the pruritus ladder (next rung highlighted below)';
+    else d='Alagille confirmed, no transplant indication: medical management and surveillance';
+  } else if(s.dx==='clin') d='';
+  if(d){$id('decide').classList.remove('hide');$id('decideTxt').innerHTML=d;} else $id('decide').classList.add('hide');
+}
+
+/* ---------------- next evaluation steps ---------------- */
+function renderNext(s){
+  if(!s.pres){$id('next').innerHTML='<p class="empty">Select the presentation.</p>';return;}
+  const L=[];
+  if(s.neuro) L.push('<span class="urg">Urgent brain imaging</span>: head injury or neurological symptoms. Intracranial bleeding affects up to a quarter of patients, mostly with no other risk factor.');
+  if(s.papil) L.push('<b>Papilloedema</b>: evaluate for intracranial hypertension (true papilloedema vs pseudopapilloedema / drusen).');
+  if(s.pres==='inf'&&s.ba!=='excl'){
+    L.push('<b>Exclude biliary atresia now</b>: '+(s.ba==='inprog'?'complete the work-up in progress.':'start the standard neonatal cholestasis / BA work-up.'));
+    if(s.likely||s.famHx) L.push('<b>Send Alagille genetics now</b>: there are syndromic features or a family history. HIDA, biopsy and cholangiogram findings can overlap with BA.');
+    L.push('<b>Liver biopsy</b> may be needed for a timely BA decision instead of waiting for genetic results. Paucity may not be visible before 6 months'+(ok(s.ageY)&&s.ageY<0.5?' (<b>this infant is under 6 months</b>)':'')+'.');
+    if(s.ba==='ba'&&s.likely) L.push('<span class="urg">Before Kasai</span>: review Alagille features and genetics. Kasai is not recommended in Alagille.');
+  }
+  if(s.pres==='rel'){
+    if(s.probVar==='known'&&!s.relTest||s.relTest==='notdone') L.push('<b>Targeted genetic test</b> for the proband\'s variant: the efficient first step.');
+    if(s.probVar==='unknown') L.push('<b>Proband variant unknown</b>: send the full panel and evaluate clinically.');
+    if(s.relTest==='neg'&&s.probVar==='known'){ $id('next').innerHTML='<ol class="path"><li>No further Alagille-directed evaluation needed for this relative on this basis.</li></ol>'; return; }
+  }
+  if(!(s.dx==='reltest')){
+    if(s.gen===''||s.gen==='notsent') L.push('<b>Genetic testing</b>: NGS cholestasis panel with JAG1 and NOTCH2 sequencing and deletion/duplication testing.');
+    if(s.gen==='pending') L.push('<b>Genetics pending</b>: carry on with the evaluation meanwhile.');
+    if(s.gen==='vus') L.push('<b>VUS</b>: ask the lab to re-review against the JAG1 functional dataset; count clinical criteria (currently '+s.nCrit+'/5'+(s.paucity?' + paucity':'')+').');
+    if(s.gen==='neg'&&(s.paucity||s.nCrit>=2)) L.push('<b>Genetics negative but strong features</b>: consider genome sequencing (cuts the undiagnosed fraction from 3.4% to 2.5%).');
+    if(s.gen==='neg'||s.gen==='vus'){
+      if(s.bx===''||s.bx==='notdone') L.push('<b>Liver biopsy</b>: look for bile duct paucity (ratio &lt;0.5) to apply clinical criteria.');
+    }
+    if((s.dx==='paucneg')||(s.paucity&&!s.algs&&s.nCrit<3)) L.push('<b>Other causes of duct paucity</b>: alpha-1 antitrypsin deficiency, cystic fibrosis, CMV, syphilis, mitochondrial disease, PFIC1/2, ARC syndrome. If none: non-syndromic paucity.');
+  }
+  const showWk = s.dx!=='reltest'&&s.dx!=='relneg'&&s.dx!=='neg';
+  if(showWk){
+    const miss=WK.filter(w=>!s.wk[w[0]]);
+    if(miss.length) L.push('<b>Evaluate associated anomalies</b> (all ages, suspected or confirmed):<ul class="plain">'+miss.map(w=>'<li>'+w[1]+'</li>').join('')+'</ul>');
+    else L.push('<b>Baseline evaluation complete.</b>');
+  }
+  if(s.mra==='abn') L.push('<b>Cerebral vascular anomaly</b>: neurovascular review; low threshold to reimage with head injury or symptoms.');
+  if(s.algs){
+    if(ok(s.ageY)&&s.ageY>=18) L.push('<b>HCC surveillance</b>: liver ultrasound + AFP every 6 months, whatever the liver severity (adult).');
+    else L.push('<b>HCC surveillance</b>: no consensus in children; many experts use ultrasound + AFP every 6 months'+(s.cirr?' (<b>cirrhosis present: stronger case</b>)':'')+'.');
+    if(s.nod) L.push('<b>Liver nodule / AFP</b>: characterise; regenerative nodules usually need nothing, but HCC occurs even without cirrhosis.');
+    if(s.cholestatic) L.push('<b>Ongoing</b>: fat-soluble vitamin levels, growth on Alagille charts, LFTs and INR.');
+    if(s.ear) L.push('<b>Audiology / ENT</b>: temporal bone and middle ear defects cause chronic otitis and hearing loss.');
+    L.push('<b>Neurodevelopment</b>: nearly half of children with cholestatic Alagille need special education; screen and support.');
+  }
+  $id('next').innerHTML='<ol class="path">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+}
+
+/* ---------------- tiles ---------------- */
+function tile(k,v,i,c=''){return `<div class="tile ${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="i">${i}</div></div>`;}
+function renderTiles(s){
+  let h='';
+  h+=tile('Clinical criteria',(s.paucity?'Paucity + ':'')+s.nCrit+'/5',s.clinMet?'Met: paucity + &ge;3':s.paucity?'Need &ge;3 with paucity':'Paucity not shown on biopsy',s.clinMet?'ok':'');
+  if(ok(s.tb)||ok(s.db)||ok(s.chol)){
+    h+=tile('Severe-cholestasis markers',s.nSev+'/3','TB &gt;6.5 '+(s.severe[0]?'&#10003;':'&ndash;')+' &middot; DB &gt;4.5 '+(s.severe[1]?'&#10003;':'&ndash;')+' &middot; chol &gt;520 '+(s.severe[2]?'&#10003;':'&ndash;')+(s.nSev?'. Predicts sustained, more severe disease in a young child':''),s.nSev>=2?'bad':s.nSev?'warn':'ok');
+  }
+  if(ok(s.tb612)){
+    let i,c; if(s.tb612<5){i='&lt;5: 79% reach adulthood with native liver';c='ok';} else if(s.tb612<10){i='5&ndash;&lt;10: 4.8-fold higher transplant risk';c='bad';} else {i='&ge;10: above the bands reported (GALA)';c='bad';}
+    h+=tile('Bilirubin at 6&ndash;12 mo',f(s.tb612)+' mg/dL',i,c);
+  }
+  if(ok(s.db)) h+=tile('Fat malabsorption risk',s.db>1?'Yes':'Low','Direct bilirubin '+f(s.db)+(s.db>1?' (&gt;1): monitor and replace FSV':''),s.db>1?'warn':'ok');
+  if(s.pru!==null) h+=tile('Pruritus',['None','Mild','Problematic','Intractable'][s.pru],s.pru>=3?'Transplant indication':s.pru===2?'Escalate':'',s.pru>=3?'bad':s.pru===2?'warn':'ok');
+  if(ok(s.chol)&&s.chol>500) h+=tile('Cholesterol',f(s.chol,0),'&gt;500: xanthoma range','warn');
+  if(s.pht) h+=tile('Portal hypertension','Present',[s.hyps&&'hypersplenism',s.var&&'varices',s.vbleed&&'variceal bleed',s.asc&&'ascites'].filter(Boolean).join(', '),'bad');
+  if(s.ibat&&s.i48&&s.m.ma){
+    const p=[s.iPr, ok(s.tb)&&s.tb<6.5, ok(s.sba)&&s.sba<200];
+    h+=tile('Maralixibat at 48 wk',p.filter(Boolean).length+'/3','Pruritus &gt;1 pt '+(p[0]?'&#10003;':'&ndash;')+' &middot; TB &lt;6.5 '+(p[1]?'&#10003;':'&ndash;')+' &middot; BA &lt;200 '+(p[2]?'&#10003;':'&ndash;')+'. Predictors of event-free and transplant-free survival',p.filter(Boolean).length>=2?'ok':'warn');
+  }
+  if(ok(s.egfr)) h+=tile('Kidney',f(s.egfr,0),s.egfr<90?'Reduced: kidney-sparing immunosuppression if transplanted':'Preserved',s.egfr<60?'bad':s.egfr<90?'warn':'ok');
+  $id('tiles').innerHTML=h||'<p class="empty">Enter findings to see the snapshot.</p>';
+}
+
+/* ---------------- transplant indications ---------------- */
+function txIndications(s){
+  const r=[];
+  if(s.persist) r.push('persistent cholestasis');
+  if(s.pru===3) r.push('intractable pruritus');
+  if(s.gro==='sev') r.push('severe growth faltering');
+  if(s.bone) r.push('metabolic bone disease');
+  if(s.fsvRef) r.push('refractory FSV deficiency');
+  if(s.cirr) r.push('cirrhosis');
+  if(s.asc) r.push('ascites');
+  if(s.vbleed) r.push('variceal bleeding');
+  return r;
+}
+
+/* ---------------- pruritus ladder ---------------- */
+function ladder(s){
+  const age=s.ageY;
+  const mOk=!ok(age)||age>=0.25, oOk=!ok(age)||age>=1;
+  const R=[
+    {k:'meas',t:'Skin care: emollients, short nails, no hot baths',done:s.pru!==null&&s.pru>=1},
+    {k:'ud',t:'UDCA',done:s.m.ud},
+    {k:'ah',t:'Bedtime antihistamine',done:s.m.ah},
+    {k:'ri',t:'Rifampin',done:s.m.ri},
+    {k:'ib',t:'IBAT inhibitor',done:s.ibat},
+    {k:'ns',t:'Naltrexone / sertraline',done:s.m.na||s.m.se},
+    {k:'sx',t:'Biliary diversion or transplant',done:false}
+  ];
+  let next=null, msg='';
+  if(s.pru===null){return {R,next:null,msg:'Select pruritus severity.'};}
+  if(s.pru===0){next=s.m.ud?null:'ud';msg=s.m.ud?'No pruritus: continue UDCA as supportive therapy for cholestasis.':(s.cholestatic?'No pruritus: UDCA is still started in most patients as supportive therapy for chronic cholestasis.':'No pruritus.');}
+  else if(!s.m.ud&&!s.ibat){next='ud';msg='Start UDCA (helps pruritus in about half), with a bedtime antihistamine as needed. An IBAT inhibitor is an appropriate alternative first-line choice.';}
+  else if(s.pru===1){next=null;msg='Mild: continue current treatment; escalate if it starts to disturb sleep or daily life.';}
+  else if(!s.m.ah&&!s.m.ri&&!s.ibat){next='ah';msg='Add a bedtime antihistamine (diphenhydramine or hydroxyzine), increasing to 3&ndash;4 times daily as needed; daytime drowsiness can limit it.';}
+  else if(!s.m.ri&&!s.ibat){next='ri';msg='Add rifampin to UDCA &plusmn; antihistamine (90% response in an open-label paediatric trial of refractory pruritus).';}
+  else if(!s.ibat){next='ib';msg=(mOk?'Escalate to an IBAT inhibitor: maralixibat (&ge;3 months)'+(oOk?' or odevixibat (&ge;12 months)':'; odevixibat only from 12 months'):'Under 3 months: IBAT inhibitors not yet licensed by age')+'. Monotherapy or with UDCA.';}
+  else if(s.pru===2&&!(s.m.na||s.m.se)){next='ns';msg='Still problematic on an IBAT inhibitor: add naltrexone (dose-dependent effect in a subset) or sertraline as adjunct; review IBAT response.';}
+  else {next='sx';msg='Refractory despite IBAT inhibitor and adjuncts: refer for liver transplant evaluation; surgical biliary diversion is a case-report option.';}
+  return {R,next,msg};
+}
+function renderLadder(s){
+  const L=ladder(s);
+  let h='<div class="ladder">'+L.R.map(r=>`<div class="rung ${r.k===L.next?'next':r.done?'done':''}">${r.done?'&#10003; ':''}${r.k===L.next?'&#9654; ':''}${r.t}</div>`).join('')+'</div>';
+  h+=`<p style="margin:0;font-size:14px">${L.msg}</p>`;
+  const w=[];
+  if(s.ibat&&s.m.bs) w.push('<b>IBAT inhibitor + bile acid sequestrant</b>: the sequestrant binds the drug. Avoid the combination, or give them at least 4 h apart.');
+  if(s.ibat) w.push('On IBAT inhibitor: monitor bilirubin, ALT, AST, ALP, GGT, INR at baseline and during treatment; supplement A, D, E, K as needed.');
+  if(s.ibat&&s.iAlt) w.push('<b>ALT rising on IBAT inhibitor</b>: review. In the maralixibat trials 9 of 57 stopped for ALT rise or other adverse events.');
+  if(s.ibat&&s.iDia) w.push('Diarrhoea is the commonest adverse effect (unabsorbed bile salts); usually mild.');
+  if(w.length) h+='<ul class="plain">'+w.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  $id('ladder').innerHTML=h;
+}
+
+/* ---------------- matrix ---------------- */
+function rows(s){
+  const O=[]; const add=(g,n,st,w)=>O.push({g,n,st,w});
+  const L=ladder(s);
+  if(!s.algs&&!s.likely){ add('General','Treatment','na',['Complete the evaluation first: diagnosis not established']); return O; }
+
+  // Liver
+  add('Liver','Pruritus', s.pru===3?'cau':s.pru===2?'rec':s.pru===1?'con':s.pru===0?'na':'na',[L.msg]);
+  if(s.xan||(ok(s.chol)&&s.chol>500))
+    add('Liver','Xanthomas',s.xan?'con':'na',[s.xan?'Usually resolve as cholestasis improves; no specific treatment required':'Cholesterol &gt;500: xanthomas may form at friction sites',
+      'Severe, disfiguring: statin (anecdotal benefit)'+(s.m.st?' &middot; on statin':''),'9 of 14 improved over 2 years in maralixibat extension studies']);
+  {
+    const need=s.fsv||(ok(s.db)&&s.db>1)||s.ibat;
+    add('Liver','Fat-soluble vitamins',s.fsv?'rec':need?'rec':'na',
+      need?['Monitor and replace A, D, E, K as for biliary atresia'+(s.fsv?' &middot; <b>deficiency present</b>':''),
+        'Fixed-ratio multivitamins can overdose some vitamins while treating others: dose individually if needed',
+        s.ibat?'IBAT inhibitor deepens bile salt depletion: watch levels':'',s.fsvRef?'<b>Refractory deficiency is a transplant indication</b>':''].filter(Boolean)
+      :['Direct bilirubin &le;1: check levels periodically']);
+  }
+  {
+    const g=s.gro;
+    add('Liver','Nutrition and growth',g==='sev'?'rec':g==='mod'?'rec':g==='ok'?'na':'con',
+      [g==='sev'?'<b>Severe faltering / pubertal delay</b>: also a transplant indication':'',
+       'Proactive high-energy supplements; nasogastric or gastrostomy feeding often needed',
+       'Use Alagille-specific growth charts (they also help time transplant evaluation)',
+       'Pancreatic enzymes unlikely to help: pancreatic insufficiency is uncommon'].filter(Boolean));
+  }
+  add('Liver','Bone health',s.bone?'rec':'con',[s.bone?'<b>Fragility fracture / metabolic bone disease</b>: optimise vitamin D and nutrition; transplant indication':'Higher long-bone fracture risk from cholestasis and the genetic defect: keep vitamin D replete']);
+  add('Liver','Portal hypertension',s.vbleed||s.asc?'rec':s.pht||s.cirr?'con':'na',
+    s.pht||s.cirr?['Manage as in biliary atresia and other chronic liver disease (varices, hypersplenism, ascites)',
+      s.vbleed?'<b>Variceal bleeding needing intervention</b>: transplant indication':'',s.asc?'<b>Ascites needing therapy</b>: transplant indication':'',
+      '40% develop definite portal hypertension by age 20 even when cholestasis improves'].filter(Boolean):['No features; watch platelets and spleen size']);
+  add('Liver','HCC surveillance',ok(s.ageY)&&s.ageY>=18?'rec':s.cirr?'rec':'con',
+    [ok(s.ageY)&&s.ageY>=18?'Adult: ultrasound + AFP every 6 months regardless of liver severity':'Child: no consensus; many use ultrasound + AFP every 6 months',
+     'HCC reported with and without cirrhosis',s.nod?'<b>Nodule present</b>: characterise (regenerative nodule vs HCC)':''].filter(Boolean));
+
+  // Surgery
+  add('Surgery','Kasai portoenterostomy','no',['Not recommended in Alagille: no added benefit and may worsen outcome (earlier transplant or death)']);
+  add('Surgery','Surgical biliary diversion / ileal exclusion',s.pru===3?'con':'na',
+    [s.pru===3?'Case reports of partial relief in severe refractory cholestasis; consider alongside transplant referral':'Reserved for refractory pruritus/xanthomas; IBAT inhibitors will likely reduce the need']);
+  const tx=txIndications(s);
+  add('Surgery','Liver transplant referral',tx.length?'rec':(s.nSev>=2||(ok(s.tb612)&&s.tb612>=5))?'con':'na',
+    tx.length?['<b>Indication(s)</b>: '+tx.join(', '),'See the pre-transplant checklist below']
+      :[(s.nSev>=2||(ok(s.tb612)&&s.tb612>=5))?'High-risk cholestasis profile but no indication yet: follow closely':'No indication at present',
+        'Over half with hepatic Alagille eventually need transplant (pre-IBAT data)']);
+
+  // Other organs
+  if(s.neuro) add('Other organs','Cerebrovascular','urg',['Urgent brain imaging: head injury or neurological symptoms']);
+  else add('Other organs','Cerebrovascular',s.mra==='abn'?'rec':s.mra==='norm'?'na':'rec',
+    [s.mra==='abn'?'Vascular anomaly: neurovascular review; matters for bleeding risk at transplant':s.mra==='norm'?'Screen normal; low threshold to reimage with head injury or symptoms':'Screening brain MRI/MRA in all patients once possible without sedation']);
+  {
+    const c=s.card;
+    if(c&&c!=='none') add('Other organs','Heart',s.cRep==='pend'?'rec':'con',
+      ['Manage as for the same lesion without Alagille'+(c==='pps'?' (pulmonic stenosis)':c==='tof'?' (tetralogy of Fallot)':''),
+       s.cRep==='pend'?'<b>Repair before liver transplant when possible</b>':'',c==='cx'?'Complex CHD is a major cause of death; occasionally combined heart transplant is needed':''].filter(Boolean));
+    else add('Other organs','Heart',c==='none'?'na':'con',[c==='none'?'No lesion':'Echocardiogram if not done']);
+  }
+  add('Other organs','Kidney',(s.kid||(ok(s.egfr)&&s.egfr<90))?'con':'na',
+    [(s.kid||(ok(s.egfr)&&s.egfr<90))?'Manage as CAKUT; kidney function tends to worsen after liver transplant: kidney-sparing immunosuppression':'Kidney ultrasound and creatinine if not done']);
+  if(s.papil) add('Other organs','Papilloedema','rec',['Assess for intracranial hypertension']);
+  return O;
+}
+function renderMatrix(s){
+  const O=rows(s); let h='',g='';
+  O.forEach(o=>{ if(o.g!==g){g=o.g;h+=`<tr class="grp"><td colspan="3">${g}</td></tr>`;}
+    h+=`<tr><td class="optname">${o.n}</td><td><span class="pill ${o.st==='urg'?'urgp':o.st}">${PILL[o.st]}</span></td><td><ul>${o.w.map(x=>'<li>'+x+'</li>').join('')}</ul></td></tr>`;});
+  $id('matrix').innerHTML=h;
+}
+
+/* ---------------- doses ---------------- */
+function renderDoses(s){
+  if(!ok(s.wt)){$id('doses').innerHTML='<p class="empty">Enter weight.</p>';return;}
+  const w=s.wt, a=s.ageY;
+  const m1=0.19*w, m2=Math.min(0.38*w,30), od=0.12*w;
+  let h='<div class="dose">';
+  h+=`<div><b>Maralixibat ${f(m1,2)} mg/day for 7 days, then ${f(m2,2)} mg/day</b><span>190 then 380 &micro;g/kg once daily (max 30 mg/day)${m2>=30?' &middot; capped at 30 mg':''}. From 3 months of age${ok(a)&&a<0.25?' &middot; <b>patient below 3 months</b>':''}.</span></div>`;
+  h+=`<div><b>Odevixibat ${f(od,2)} mg/day</b><span>120 &micro;g/kg once daily. From 12 months of age${ok(a)&&a<1?' &middot; <b>patient below 12 months</b>':''}.</span></div>`;
+  h+='</div><p class="hint">Other pruritus drug doses are in UpToDate table 2 and are not reproduced here.</p>';
+  $id('doses').innerHTML=h;
+}
+
+/* ---------------- transplant checklist ---------------- */
+function renderTx(s){
+  if(!s.algs&&!s.likely){$id('txCard').classList.add('hide');return;}
+  $id('txCard').classList.remove('hide');
+  const tx=txIndications(s);
+  const L=[];
+  L.push(tx.length?'<b>Referral indicated</b>: '+tx.join(', ')+'.':'<b>Referral indications</b>: persistent cholestasis; intractable pruritus; severe growth faltering; metabolic bone disease; FSV deficiency; cirrhosis; ascites or variceal bleeding needing intervention. None ticked at present.');
+  L.push('<b>Heart</b>: '+(s.cRep==='pend'?'<span class="urg">repair needed: do it before liver transplant when possible</span>':s.card&&s.card!=='none'?'lesion noted ('+(s.cRep==='done'?'repaired':s.cRep==='na'?'no repair needed':'repair status to confirm')+')':'cardiology assessment required')+'. Occasionally combined heart transplant.');
+  L.push('<b>Kidney</b>: '+(ok(s.egfr)?'eGFR '+f(s.egfr,0)+(s.egfr<90?': plan kidney-sparing immunosuppression':''):'assess function')+'. Occasionally combined kidney transplant; kidney function often worsens after LT.');
+  L.push('<b>Vascular imaging</b>: head '+(s.mra==='norm'?'(done, normal)':s.mra==='abn'?'(<b>anomaly: bleeding risk</b>)':'(<b>not done</b>)')+' and abdomen, for bleeding risk and technical planning.');
+  const dn={'':'No donor identified yet: every related living donor needs genetic testing',nt:'<span class="urg">Donor not tested</span>: test before work-up (autosomal dominant; carriers may have no liver disease)',neg:'Donor tested: no JAG1 variant, can proceed with standard donor work-up',pos:'<span class="urg">Donor carries JAG1 variant: exclude</span>, even with no overt liver disease'};
+  L.push('<b>Living related donor</b>: '+dn[s.donor]+'.');
+  L.push('<b>Outcomes</b>: earlier series showed lower survival than biliary atresia, with deaths clustering in the first 30 days; LDLT 5-year patient survival about 80%; a 2022 analysis found no difference from biliary atresia.');
+  $id('tx').innerHTML='<ul class="plain">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+}
+
+function render(){toggles();const s=state();renderBanner(s);renderNext(s);renderTiles(s);renderMatrix(s);renderLadder(s);renderDoses(s);renderTx(s);}
+function resetAll(){
+  document.querySelectorAll('input[type=number]').forEach(i=>i.value='');
+  document.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);
+  document.querySelectorAll('select').forEach(x=>x.selectedIndex=0);
+  render();window.scrollTo(0,0);
+}
+document.addEventListener('input',render);document.addEventListener('change',render);
+render();
+</script>
+</body>
+</html>

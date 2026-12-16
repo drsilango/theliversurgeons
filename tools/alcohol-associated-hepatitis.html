@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/gate.js"></script>
+<meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alcohol-Associated Hepatitis: Treatment Decision Tool</title>
+<style>
+:root{--navy:#0f2a44;--teal:#0e7c86;--tl:#e6f4f5;--bg:#f4f6f9;--card:#fff;--line:#dde3ea;--txt:#1d2733;--mut:#5b6876;
+--g:#1f8a4c;--gl:#e7f5ec;--b:#2463b5;--bl:#e8f0fb;--a:#a86a12;--al:#fdf4e3;--r:#c0392b;--rl:#fbeaea;--n:#6b7785;--nl:#eef1f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.45}
+header{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;padding:18px 22px}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;opacity:.85;font-size:13px}
+.toolbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.toolbar button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+.toolbar button:hover{background:rgba(255,255,255,.28)}
+main{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:18px;padding:18px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.step{background:var(--teal);color:#fff;border-radius:50%;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input[type=number],select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:14px;background:#fff;color:var(--txt)}
+input:focus,select:focus{outline:2px solid var(--tl);border-color:var(--teal)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:6px 0;cursor:pointer}
+.chk input{margin-top:3px}
+.hint{font-size:12px;color:var(--mut);margin-top:3px}
+.sub{font-size:12px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 2px}
+.hide{display:none}
+.banner{border-radius:10px;padding:14px 16px;margin-bottom:14px;border-left:6px solid var(--n);background:var(--nl)}
+.banner h3{margin:0 0 4px;font-size:17px}.banner p{margin:0;font-size:13.5px}
+.b-g{border-color:var(--g);background:var(--gl)}.b-b{border-color:var(--b);background:var(--bl)}
+.b-a{border-color:var(--a);background:var(--al)}.b-r{border-color:var(--r);background:var(--rl)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fbfcfd}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.tile .v{font-size:20px;font-weight:700;color:var(--navy);margin:2px 0}
+.tile .i{font-size:12.5px;color:var(--mut)}
+.tile.warn{border-color:#efc27a;background:var(--al)}.tile.bad{border-color:#e9a3a3;background:var(--rl)}.tile.ok{border-color:#9fd4b3;background:var(--gl)}
+.decide{border:2px solid var(--teal);background:var(--tl);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.decide .lbl{font-size:11.5px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.6px}
+.decide .txt{font-size:15.5px;font-weight:600;color:var(--navy);margin-top:3px}
+ol.path{margin:4px 0 0;padding-left:22px}ol.path li{margin:6px 0}
+.urg{color:var(--r);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+tr.grp td{background:var(--nl);font-weight:700;color:var(--navy);font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;padding:6px 8px}
+td ul{margin:0;padding-left:16px}td li{margin:2px 0}
+.pill{display:inline-block;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+.rec{background:var(--gl);color:var(--g);border:1px solid #9fd4b3}.con{background:var(--bl);color:var(--b);border:1px solid #a9c4ec}
+.cau{background:var(--al);color:var(--a);border:1px solid #efc27a}.no{background:var(--rl);color:var(--r);border:1px solid #e9a3a3}
+.na{background:var(--nl);color:var(--n);border:1px solid #cfd6dd}.wait{background:#fff;color:var(--a);border:1px dashed var(--a)}
+.optname{font-weight:600;color:var(--navy);min-width:140px}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tl div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;background:#fbfcfd}
+.tl div b{display:block;color:var(--navy);font-size:13px}
+.tl div.now{border:2px solid var(--teal);background:var(--tl)}
+.tl div.past{opacity:.55}
+.dose{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.dose div{border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.dose b{display:block;color:var(--navy)}.dose span{font-size:12.5px;color:var(--mut)}
+.empty{color:var(--mut);font-style:italic;font-size:13.5px}
+ul.plain{margin:4px 0 0;padding-left:18px}ul.plain li{margin:4px 0}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.refs{font-size:12.5px;color:var(--mut)}.refs ol{padding-left:18px}
+footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:var(--mut)}
+@media print{header .toolbar{display:none}main{grid-template-columns:1fr}.inputs{display:none}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Alcohol-Associated Hepatitis &mdash; Treatment Decision Tool</h1>
+  <p>Severity (MELD / Maddrey / Glasgow), pre-treatment safety checks, N-acetylcysteine and steroid timing, Lille response, and what to do after. Adults. Royal Care Liver Transplant Unit.</p>
+  <div class="toolbar"><a href="/" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 14px;border-radius:6px;font-size:13px;text-decoration:none">&larr; All tools</a><button onclick="resetAll()">Reset</button><button onclick="window.print()">Print / Save PDF</button></div>
+</header>
+
+<main>
+<section class="inputs">
+  <div class="card">
+    <h2><span class="step">1</span>Patient</h2>
+    <div class="row3">
+      <div><label for="age">Age (years)</label><input type="number" id="age" min="0" step="1"></div>
+      <div><label for="wt">Weight (kg)</label><input type="number" id="wt" min="0" step="0.1"></div>
+      <div><label for="hday">Hospital day</label><input type="number" id="hday" min="1" step="1"></div>
+    </div>
+    <div class="hint">Day of admission = day 1.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span>Admission labs (day 0 of treatment)</h2>
+    <div class="row">
+      <div><label for="bili">Total bilirubin (mg/dL)</label><input type="number" id="bili" min="0" step="0.1"></div>
+      <div><label for="inr">INR</label><input type="number" id="inr" min="0" step="0.01"></div>
+    </div>
+    <div class="row">
+      <div><label for="pt">Prothrombin time (s)</label><input type="number" id="pt" min="0" step="0.1"></div>
+      <div><label for="ptc">Control PT (s)</label><input type="number" id="ptc" min="0" step="0.1"></div>
+    </div>
+    <div class="row">
+      <div><label for="cr">Creatinine (mg/dL)</label><input type="number" id="cr" min="0" step="0.01"></div>
+      <div><label for="bun">BUN (mg/dL)</label><input type="number" id="bun" min="0" step="1"></div>
+    </div>
+    <div class="row">
+      <div><label for="wbc">WBC (&times;10&sup3;/&micro;L)</label><input type="number" id="wbc" min="0" step="0.1"></div>
+      <div><label for="alb">Albumin (g/dL)</label><input type="number" id="alb" min="0" step="0.1"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="dial"> Dialysis &ge;2 times in the past week (MELD creatinine set to 4)</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">3</span>Safety checks before steroids</h2>
+    <label for="inf">Infection status</label>
+    <select id="inf">
+      <option value="">&mdash; select &mdash;</option>
+      <option value="pend">Work-up not yet complete</option>
+      <option value="none">Work-up complete: no infection</option>
+      <option value="untx">Infection found, not yet treated</option>
+      <option value="tx">Infection on antibiotics</option>
+    </select>
+    <div id="abxBox" class="hide">
+      <label for="abxH">Hours on effective antibiotics</label><input type="number" id="abxH" min="0" step="1">
+    </div>
+    <label class="chk"><input type="checkbox" id="febrile"> Febrile now</label>
+    <label class="chk"><input type="checkbox" id="unstable"> Haemodynamically unstable (hypotension / vasopressors)</label>
+    <label for="gib">GI bleeding</label>
+    <select id="gib"><option value="">&mdash;</option><option value="none">None</option><option value="active">Active</option><option value="ctrl">Controlled</option></select>
+    <div class="sub">Infection work-up triggers</div>
+    <label class="chk"><input type="checkbox" id="asc"> Ascites</label>
+    <label class="chk"><input type="checkbox" id="cough"> Productive cough or ventilated</label>
+    <label class="chk"><input type="checkbox" id="cns"> Fever with headache, neck stiffness or focal deficit</label>
+    <div class="sub">Other</div>
+    <label for="he">Hepatic encephalopathy</label>
+    <select id="he"><option value="">&mdash;</option><option value="0">None</option><option value="12">Grade 1&ndash;2</option><option value="34">Grade 3&ndash;4</option></select>
+    <label class="chk"><input type="checkbox" id="unco">Uncooperative / agitated / intoxicated</label>
+    <label class="chk"><input type="checkbox" id="crRise"> Creatinine rising despite fluids and stopping diuretics</label>
+    <label class="chk"><input type="checkbox" id="asthma"> Asthma (higher risk of NAC infusion reaction)</label>
+    <div class="row">
+      <div><label for="sbp">Systolic BP (mmHg)</label><input type="number" id="sbp" min="0" step="1"></div>
+      <div><label for="nsbb">On non-selective &beta;-blocker</label><select id="nsbb"><option value="">&mdash;</option><option value="no">No</option><option value="yes">Yes</option></select></div>
+    </div>
+    <label for="pvt">Portal vein on Doppler (before vitamin K)</label>
+    <select id="pvt"><option value="">Not checked</option><option value="ok">Patent</option><option value="pvt">Thrombosis</option></select>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">4</span>Nutrition</h2>
+    <label for="kcal">Estimated intake (kcal/day, from calorie count)</label><input type="number" id="kcal" min="0" step="10">
+  </div>
+
+  <div class="card">
+    <h2><span class="step">5</span>Treatment so far</h2>
+    <label class="chk"><input type="checkbox" id="nacOn"> N-acetylcysteine started</label>
+    <label class="chk"><input type="checkbox" id="stOn"> Steroids started</label>
+    <div id="stBox" class="hide">
+      <div class="row">
+        <div><label for="stDay">Day of steroid therapy</label><input type="number" id="stDay" min="1" step="1"></div>
+        <div><label for="lDay">Lille assessed on</label><select id="lDay"><option value="7">Day 7</option><option value="4">Day 4 (early discharge)</option></select></div>
+      </div>
+      <label for="bili7">Bilirubin on that day (mg/dL)</label><input type="number" id="bili7" min="0" step="0.1">
+      <div class="hint">Lille uses the admission bilirubin, albumin, creatinine and PT above, with age.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">6</span>Discharge readiness</h2>
+    <label class="chk"><input type="checkbox" id="wd"> Signs of alcohol withdrawal (tremor, sweating, hallucinations)</label>
+    <label class="chk"><input type="checkbox" id="soc"> Sufficient social support</label>
+    <label class="chk"><input type="checkbox" id="rehab"> Alcohol rehabilitation arranged</label>
+    <label class="chk"><input type="checkbox" id="ltCand"> Non-responder being considered for transplant (unit candidacy criteria met / under assessment)</label>
+  </div>
+</section>
+
+<section>
+  <div id="banner" class="banner"><h3>Enter admission labs</h3><p>Severity decides whether drug treatment is used. Results update as you type.</p></div>
+  <div id="decide" class="decide hide"><div class="lbl">Decision point</div><div class="txt" id="decideTxt"></div></div>
+
+  <div class="card"><h2>Severity and response scores</h2><div class="tiles" id="tiles"></div></div>
+
+  <div class="card"><h2>What to do now</h2><div id="path"><p class="empty">Enter labs to begin.</p></div></div>
+
+  <div class="card">
+    <h2>Every treatment checked against this patient</h2>
+    <div class="legend"><span class="pill rec">Recommended</span><span class="pill wait">Wait</span><span class="pill con">Consider</span><span class="pill cau">Caution</span><span class="pill no">Not suitable</span><span class="pill na">Not indicated</span></div>
+    <table><thead><tr><th>Treatment</th><th>Status</th><th>Why</th></tr></thead><tbody id="matrix"></tbody></table>
+  </div>
+
+  <div class="card"><h2>Severe disease timeline</h2><div id="tl"></div></div>
+
+  <div class="card"><h2>Doses for this patient</h2><div id="doses"></div></div>
+
+  <div class="card"><h2>Discharge and follow-up</h2><div id="dc"></div></div>
+
+  <div class="card refs">
+    <h2>References</h2>
+    <ol>
+      <li>Friedman SL, Lee BP. Management of alcohol-associated hepatitis. UpToDate (topic last updated Mar 12, 2026; literature review current through Nov 2026).</li>
+      <li>Dunn W, Jamil LH, Brown LS, et al. MELD accurately predicts mortality in patients with alcoholic hepatitis. Hepatology 2005;41:353.</li>
+      <li>Maddrey WC, Boitnott JK, Bedine MS, et al. Corticosteroid therapy of alcoholic hepatitis. Gastroenterology 1978;75:193.</li>
+      <li>Forrest EH, Morris AJ, Stewart S, et al. The Glasgow alcoholic hepatitis score identifies patients who may benefit from corticosteroids. Gut 2007;56:1743.</li>
+      <li>Louvet A, Naveau S, Abdelnour M, et al. The Lille model: a new tool for therapeutic strategy in patients with severe alcoholic hepatitis treated with steroids. Hepatology 2007;45:1348.</li>
+      <li>Garcia-Saenz-de-Sicilia M, Duvoor C, Altamirano J, et al. A day-4 Lille model predicts response to corticosteroids and mortality in severe alcoholic hepatitis. Am J Gastroenterol 2017;112:306.</li>
+      <li>Nguyen-Khac E, Thevenot T, Piquet MA, et al. Glucocorticoids plus N-acetylcysteine in severe alcoholic hepatitis. N Engl J Med 2011;365:1781.</li>
+      <li>Thursz MR, Richardson P, Allison M, et al. Prednisolone or pentoxifylline for alcoholic hepatitis (STOPAH). N Engl J Med 2015;372:1619.</li>
+      <li>Kulkarni AV, Kumar K, Giri S, et al. Infections in standard or tapered dose of prednisolone for alcohol-associated hepatitis (STASH). Am J Gastroenterol 2025;120:2821.</li>
+      <li>Mathurin P, Moreno C, Samuel D, et al. Early liver transplantation for severe alcoholic hepatitis. N Engl J Med 2011;365:1790.</li>
+    </ol>
+    <p>Decision support only. Treatment thresholds come from the UpToDate topic. MELD (original), Maddrey DF, Glasgow score and Lille are calculated with their standard published formulas. Transplant candidacy follows your unit's protocol.</p>
+  </div>
+</section>
+</main>
+<footer>Alcohol-Associated Hepatitis Treatment Decision Tool &middot; single-file, works offline &middot; Royal Care Liver Transplant Unit, Coimbatore</footer>
+
+<script>
+const $id=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat($id(id).value);return isFinite(x)?x:NaN};
+const val=id=>$id(id).value;
+const on=id=>$id(id).checked;
+const ok=x=>isFinite(x);
+const f=(x,d=1)=>ok(x)?String(+x.toFixed(d)):'&ndash;';
+const PILL={rec:'Recommended',wait:'Wait',con:'Consider',cau:'Caution',no:'Not suitable',na:'Not indicated'};
+
+/* ---------- scores ---------- */
+function meld(b,i,c,dial){
+  if(!ok(b)||!ok(i)||!ok(c)) return NaN;
+  b=Math.max(b,1); i=Math.max(i,1); c=dial?4:Math.min(Math.max(c,1),4);
+  let m=10*(0.957*Math.log(c)+0.378*Math.log(b)+1.12*Math.log(i)+0.643);
+  return Math.min(40,Math.max(6,Math.round(m)));
+}
+function maddrey(pt,ptc,b){ return (ok(pt)&&ok(ptc)&&ok(b))?4.6*(pt-ptc)+b:NaN; }
+function gah(age,wbc,bun,inr,b){
+  if(![age,wbc,bun,inr,b].every(ok)) return NaN;
+  const urea=bun*0.357, bum=b*17.1;
+  return (age<50?1:2)+(wbc<15?1:2)+(urea<5?1:2)+(inr<1.5?1:inr<=2?2:3)+(bum<125?1:bum<=250?2:3);
+}
+function lille(age,albgdl,b0,bX,cr,pt){
+  if(![age,albgdl,b0,bX,cr,pt].every(ok)) return NaN;
+  const alb=albgdl*10, b0u=b0*17.1, bXu=bX*17.1, renal=cr>1.3?1:0;
+  const R=3.19-0.101*age+0.147*alb+0.0165*(b0u-bXu)-0.206*renal-0.0065*b0u-0.0096*pt;
+  return Math.exp(-R)/(1+Math.exp(-R));
+}
+
+function state(){
+  const s={};
+  ['age','wt','hday','bili','inr','pt','ptc','cr','bun','wbc','alb','abxH','sbp','kcal','stDay','bili7'].forEach(k=>s[k]=num(k));
+  ['dial','febrile','unstable','asc','cough','cns','unco','crRise','asthma','nacOn','stOn','wd','soc','rehab','ltCand'].forEach(k=>s[k]=on(k));
+  s.inf=val('inf'); s.gib=val('gib'); s.he=val('he'); s.nsbb=val('nsbb'); s.pvt=val('pvt'); s.lDay=+val('lDay');
+  s.meld=meld(s.bili,s.inr,s.cr,s.dial);
+  s.df=maddrey(s.pt,s.ptc,s.bili);
+  s.gah=gah(s.age,s.wbc,s.bun,s.inr,s.bili);
+  s.lille=(s.stOn)?lille(s.age,s.alb,s.bili,s.bili7,s.cr,s.pt):NaN;
+  s.lilleTime = s.stOn&&ok(s.stDay)&&s.stDay>=s.lDay;
+  const sevM=ok(s.meld)?s.meld>20:null, sevD=ok(s.df)?s.df>=32:null;
+  s.sevKnown = sevM!==null||sevD!==null;
+  s.severe = sevM===true||sevD===true;
+  s.discord = sevM!==null&&sevD!==null&&sevM!==sevD;
+  // steroid barriers
+  const B=[], W=[];
+  if(s.inf==='untx') B.push('active untreated infection');
+  if(s.inf==='pend') W.push('infection work-up not complete');
+  if(s.inf==='tx'&&(!ok(s.abxH)||s.abxH<48)) W.push('antibiotics '+(ok(s.abxH)?f(s.abxH,0)+' h':'')+' (&lt;48 h)');
+  if(s.febrile) W.push('still febrile');
+  if(s.unstable) W.push('haemodynamically unstable');
+  if(s.gib==='active') B.push('active GI bleeding');
+  if(ok(s.cr)&&s.cr>2.5) B.push('AKI (creatinine '+f(s.cr,2)+' &gt;2.5)');
+  if(!ok(s.hday)||s.hday<3) W.push(ok(s.hday)?'hospital day '+s.hday+' (start day 3 at the earliest)':'enter hospital day (start day 3 at the earliest)');
+  s.stBar=B; s.stWait=W;
+  s.icu = s.unstable||s.unco||s.he==='34';
+  s.lilleResp = ok(s.lille)?s.lille<=0.45:null;
+  s.kcalkg = ok(s.kcal)&&ok(s.wt)&&s.wt>0?s.kcal/s.wt:NaN;
+  return s;
+}
+
+function tile(k,v,i,c=''){return `<div class="tile ${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="i">${i}</div></div>`;}
+function renderTiles(s){
+  let h='';
+  h+=tile('MELD (original)',ok(s.meld)?s.meld:'&ndash;',ok(s.meld)?(s.meld>20?'&gt;20: severe; ~20% 90-day mortality':'&le;20: non-severe'):'Bilirubin, INR, creatinine',ok(s.meld)?(s.meld>20?'bad':'ok'):'');
+  h+=tile('Maddrey DF',ok(s.df)?f(s.df,1):'&ndash;',ok(s.df)?(s.df>=32?'&ge;32: severe':'&lt;32: non-severe'):'PT, control PT, bilirubin',ok(s.df)?(s.df>=32?'bad':'ok'):'');
+  h+=tile('Glasgow (GAH)',ok(s.gah)?s.gah:'&ndash;',ok(s.gah)?(s.gah>=9?'&ge;9: steroid survival benefit seen (when DF &ge;32)':'&lt;9: no steroid survival benefit seen'):'Age, WBC, BUN, INR, bilirubin',ok(s.gah)?(s.gah>=9?'warn':'ok'):'');
+  if(s.stOn){
+    if(ok(s.lille)) h+=tile('Lille (day '+s.lDay+')',f(s.lille,3),(s.lille<=0.45?'&le;0.45: responder':'&gt;0.45: non-responder (6-month mortality 85% vs 25%)')+(s.lilleTime?'':' &middot; <b>steroid day '+(ok(s.stDay)?s.stDay:'?')+' &lt; '+s.lDay+'</b>'),s.lille<=0.45?'ok':'bad');
+    else h+=tile('Lille','&ndash;','Needs age, albumin, creatinine, PT, admission and day-'+s.lDay+' bilirubin','warn');
+  }
+  if(ok(s.bili)&&ok(s.bili7)&&s.stOn) h+=tile('Bilirubin change',f(s.bili-s.bili7,1)+' mg/dL',(s.bili7<s.bili?'Falling':'Not falling')+': the main driver of Lille',s.bili7<s.bili?'ok':'bad');
+  if(ok(s.kcalkg)) h+=tile('Intake',f(s.kcalkg,1)+' kcal/kg',s.kcalkg<21.5?'&lt;21.5: linked to higher mortality (63% vs 33%)':s.kcalkg<35?'Below 35 kcal/kg target':'At target',s.kcalkg<21.5?'bad':s.kcalkg<35?'warn':'ok');
+  if(ok(s.cr)) h+=tile('Creatinine',f(s.cr,2),s.cr>2.5?'&gt;2.5: steroids high risk':s.crRise?'Rising: think HRS':'',s.cr>2.5?'bad':s.crRise?'warn':'');
+  $id('tiles').innerHTML=h;
+}
+
+function renderBanner(s){
+  const B=$id('banner');
+  if(!s.sevKnown){B.className='banner';B.innerHTML='<h3>Enter admission labs</h3><p>MELD (bilirubin, INR, creatinine) or Maddrey DF (PT, control PT, bilirubin) decides severity.</p>';$id('decide').classList.add('hide');return;}
+  let d='';
+  if(!s.severe){
+    B.className='banner b-g';B.innerHTML='<h3>Non-severe alcohol-associated hepatitis</h3><p>Abstinence + supportive care. No steroids, NAC or pentoxifylline. Recalculate MELD daily to catch progression to severe.</p>';
+    d=`${ok(s.meld)?'MELD '+s.meld+' (&le;20)':''}${ok(s.meld)&&ok(s.df)?' and ':''}${ok(s.df)?'DF '+f(s.df,0)+' (&lt;32)':''}: supportive care only`;
+  } else if(s.stOn&&ok(s.lille)&&s.lilleTime){
+    if(s.lilleResp){B.className='banner b-g';B.innerHTML='<h3>Severe disease: responding to steroids</h3><p>Lille &le;0.45. Complete 28 days, then taper over 2 weeks.</p>';d=`Lille ${f(s.lille,2)} on day ${s.lDay} (&le;0.45): responder, continue steroids to day 28`;}
+    else {B.className='banner b-r';B.innerHTML='<h3>Severe disease: no response to steroids</h3><p>Lille &gt;0.45. Stop steroids. Continue supportive care and nutrition; evaluate for liver transplant; palliative care if not a candidate.</p>';d=`Lille ${f(s.lille,2)} on day ${s.lDay} (&gt;0.45): stop steroids, transplant evaluation`;}
+  } else {
+    B.className='banner b-r';
+    B.innerHTML=`<h3>Severe alcohol-associated hepatitis</h3><p>${ok(s.meld)?'MELD '+s.meld:''}${ok(s.meld)&&ok(s.df)?', ':''}${ok(s.df)?'DF '+f(s.df,0):''}. NAC from day 1 for 5 days; steroids from day 3 at the earliest if safe.${s.discord?' <b>MELD and DF disagree</b>: either one meeting the threshold counts as severe; MELD predicts short-term mortality better.':''}</p>`;
+    const sev=[ok(s.meld)&&s.meld>20?'MELD '+s.meld+' &gt;20':'',ok(s.df)&&s.df>=32?'DF '+f(s.df,0)+' &ge;32':''].filter(Boolean).join(' / ');
+    if(s.stBar.length) d=`${sev} + ${s.stBar.join(', ')}: NAC yes, steroids held`;
+    else if(s.stWait.length) d=`${sev} + ${s.stWait.join(', ')}: NAC now, steroids not yet`;
+    else if(!s.stOn) d=`${sev} + no contraindication`+(ok(s.gah)&&s.gah<9?' (but GAH '+s.gah+' &lt;9)':'')+': start steroids';
+    else d=`${sev} on steroids: check Lille on day ${s.lDay}`;
+  }
+  if(d){$id('decide').classList.remove('hide');$id('decideTxt').innerHTML=d;} else $id('decide').classList.add('hide');
+}
+
+function renderPath(s){
+  if(!s.sevKnown){$id('path').innerHTML='<p class="empty">Enter labs to begin.</p>';return;}
+  const L=[];
+  if(s.icu) L.push('<span class="urg">ICU</span>: '+[s.unstable&&'haemodynamically unstable',s.unco&&'uncooperative',s.he==='34'&&'grade 3&ndash;4 encephalopathy (airway protection)'].filter(Boolean).join(', ')+'. Add stress ulcer prophylaxis and sepsis surveillance.');
+  if(s.inf===''||s.inf==='pend'){
+    const x=['blood cultures (aerobic + anaerobic)','urine culture','chest X-ray'];
+    if(s.asc) x.push('diagnostic paracentesis (culture, cell count, protein, albumin)');
+    if(s.cough) x.push('sputum culture');
+    if(s.cns) x.push('CSF examination');
+    L.push('<b>Infection work-up in every patient</b>, even without signs: '+x.join(', ')+'. No prophylactic antibiotics without a documented infection.');
+  }
+  if(s.inf==='untx') L.push('<span class="urg">Treat the infection</span>; steroids wait until afebrile, stable and 48 h into antibiotics.');
+  if(s.crRise) L.push('<b>Rising creatinine</b> despite fluids and stopping diuretics: evaluate for hepatorenal syndrome; look for sepsis.');
+  L.push('<b>Supportive care</b>: abstinence and AUD referral; watch for withdrawal; correct fluids and electrolytes without overhydration; dietitian plan (doses below).');
+  if(s.severe){
+    if(!(s.stOn&&ok(s.lille)&&s.lilleTime&&!s.lilleResp)){
+      L.push(s.nacOn?'<b>Continue IV NAC</b> to complete 5 days.':'<b>Start IV NAC now</b> (day 1 protocol below); keep anaphylaxis drugs at the bedside'+(s.asthma?' (<b>asthma: higher reaction risk</b>)':'')+'.');
+    }
+    if(!s.stOn){
+      if(s.stBar.length) L.push('<b>Steroids held</b>: '+s.stBar.join(', ')+'.');
+      else if(s.stWait.length) L.push('<b>Steroids not yet</b>: '+s.stWait.join('; ')+'. Reassess daily.');
+      else L.push('<b>Start steroids</b>: oral prednisolone 40 mg/day (or IV methylprednisolone 32 mg/day, or prednisone 40 mg/day).'+(ok(s.gah)&&s.gah<9?' <b>GAH &lt;9</b>: no survival benefit was seen with steroids in this group; weigh this.':''));
+    } else {
+      if(!ok(s.stDay)) L.push('<b>On steroids</b>: enter the steroid day to time the Lille score.');
+      else if(!s.lilleTime) L.push('<b>On steroids, day '+s.stDay+'</b>: calculate Lille on day 7 (or day 4 if heading for early discharge). Watch for infection, GI bleeding and hyperglycaemia.');
+      else if(!ok(s.lille)) L.push('<b>Lille due now</b>: enter the day-'+s.lDay+' bilirubin.');
+      else if(s.lilleResp) L.push('<b>Responder</b>: continue to 28 days total, then taper over 2 weeks. Switch IV methylprednisolone to oral prednisone 40 mg.');
+      else {
+        L.push('<span class="urg">Non-responder: stop steroids.</span> Pentoxifylline does not help as rescue.');
+        L.push('<b>Liver transplant evaluation</b>: may be the only option, and has been lifesaving.'+(s.ltCand?' Assessment under way.':''));
+        L.push('<b>Continue nutrition and supportive care</b>; palliative care if not a transplant candidate (often multi-organ failure).');
+      }
+    }
+  } else {
+    L.push('<b>No drug therapy</b>: steroids, NAC and pentoxifylline have not improved outcomes in non-severe disease.');
+    L.push('<b>Daily labs and MELD</b>: switch to the severe pathway if MELD rises above 20.');
+  }
+  L.push('<b>Hepatology consultation</b> during admission and for long-term care.');
+  $id('path').innerHTML='<ol class="path">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+}
+
+function rows(s){
+  const O=[]; const add=(g,n,st,w)=>O.push({g,n,st,w});
+  // Supportive
+  add('Supportive','Abstinence + AUD treatment','rec',['The cornerstone of treatment','5-year survival 75% with abstinence vs 21&ndash;27% with relapse or continued drinking','Outpatient rehabilitation within 30 days to 3 months of discharge lowers readmission and death']);
+  add('Supportive','Fluids and electrolytes','rec',['Resuscitate dehydration and correct electrolytes','Avoid overhydration (worse ascites, hyponatraemia, variceal bleeding)','No routine maintenance IV fluids without prerenal azotaemia, especially if eating']);
+  add('Supportive','Nutrition','rec',['Dietitian plan: 35 kcal/kg/day and protein 1.2&ndash;1.5 g/kg/day; no protein restriction',
+    'Replete thiamine, folate, pyridoxine, phosphate, magnesium',
+    ok(s.kcalkg)&&s.kcalkg<35?'<b>Intake '+f(s.kcalkg,1)+' kcal/kg</b>: below target; nasogastric feeding (enteral preferred over parenteral)':'If calorie counts fall short: nasogastric feeding',
+    'Intensive enteral nutrition did not improve survival in trials, but intake &lt;21.5 kcal/kg is linked to higher mortality']);
+  add('Supportive','Vitamin K (parenteral)',s.pvt==='pvt'?'cau':s.pvt==='ok'?'con':'wait',
+    [s.pvt===''?'Check portal vein on Doppler ultrasound first':s.pvt==='pvt'?'<b>Portal vein thrombosis</b>: review before giving':'Portal vein patent: can be given for prolonged PT','Often ineffective: PT reflects liver function more than vitamin K deficiency; oral route poorly absorbed']);
+  add('Supportive','Non-selective &beta;-blocker',s.nsbb==='yes'?(ok(s.sbp)&&s.sbp<90?'no':'con'):'na',
+    s.nsbb==='yes'?[ok(s.sbp)&&s.sbp<90?'<b>Hold</b>: systolic BP '+s.sbp+' &lt;90':'Continue unless hypotensive (SBP &lt;90); stopping in all patients has no proven benefit']:['Not on NSBB']);
+  add('Supportive','Stress ulcer prophylaxis',s.icu?'rec':'na',[s.icu?'Critically ill / ICU':'Only for critically ill patients']);
+  add('Supportive','Prophylactic antibiotics','no',['No benefit in trials without documented infection; treat proven infection']);
+
+  // Drug therapy
+  if(!s.sevKnown){ add('Drug therapy','Drug therapy','na',['Enter labs to grade severity']); return O; }
+  if(!s.severe){
+    add('Drug therapy','N-acetylcysteine','no',['Non-severe: no outcome benefit']);
+    add('Drug therapy','Glucocorticoids','no',['Non-severe (MELD &le;20 / DF &lt;32): no outcome benefit']);
+  } else {
+    const stopped = s.stOn&&ok(s.lille)&&s.lilleTime&&!s.lilleResp;
+    add('Drug therapy','IV N-acetylcysteine (5 days)',s.nacOn?'rec':'rec',[
+      'Start on hospital day 1 with steroids planned; NAC + steroid lowered short-term mortality vs steroid alone (RR 0.35)',
+      '1-month mortality 8% vs 24%; no difference at 6 months',
+      'Watch for anaphylactoid reaction (flushing, urticaria, angioedema, hypotension)'+(s.asthma?'; <b>asthma raises the risk</b>':''),
+      stopped?'Completes its 5-day course; not a rescue for steroid failure':''].filter(Boolean));
+    let st,w=[];
+    if(stopped){st='no';w=['<b>Lille '+f(s.lille,2)+' &gt;0.45</b>: non-response, stop','Infection is more common in non-responders (43% vs 11%)'];}
+    else if(s.stOn&&ok(s.lille)&&s.lilleTime){st='rec';w=['<b>Lille '+f(s.lille,2)+' &le;0.45</b>: continue to 28 days total','Then taper over 2 weeks and stop'];
+      if(s.lille>0.40||(ok(s.bili7)&&s.bili7>=s.bili)){st='cau';w.push('<b>Borderline</b>: '+(s.lille>0.40?'Lille close to 0.45':'')+(s.lille>0.40&&s.bili7>=s.bili?' and ':'')+(s.bili7>=s.bili?'bilirubin has not fallen':'')+'. Watch closely for infection and clinical worsening');}}
+    else if(s.stOn){st='rec';w=['On treatment: Lille on day '+s.lDay,'Monitor for infection (24% develop one), GI bleeding, hyperglycaemia'];}
+    else if(s.stBar.length){st='no';w=['<b>High risk</b>: '+s.stBar.join(', '),'Reassess once resolved'];}
+    else if(s.stWait.length){st='wait';w=['<b>Not yet</b>: '+s.stWait.join('; '),'Start once afebrile, haemodynamically stable, infection treated &ge;48 h, and from hospital day 3'];}
+    else {st='rec';w=['No contraindication: start (hospital day 3 at the earliest)','28-day mortality lower vs placebo (17% vs 24%); no 6-month difference'];}
+    if(!stopped&&ok(s.gah)&&s.gah<9&&ok(s.df)&&s.df>=32){ if(st==='rec'&&!s.stOn) st='cau'; w.push('<b>GAH '+s.gah+' &lt;9</b>: no survival benefit from steroids in the validation cohort (benefit seen only at &ge;9)'); }
+    else if(ok(s.gah)&&s.gah>=9) w.push('GAH '+s.gah+' &ge;9: 28-day survival 78% vs 52% with steroids in the validation cohort');
+    add('Drug therapy','Glucocorticoids (28 days)',st,w);
+  }
+  add('Drug therapy','Pentoxifylline','no',['No survival benefit alone or added to steroids; ineffective as rescue after steroid failure']);
+  add('Drug therapy','Anakinra / larsucosterol','no',['No benefit in trials; anakinra + zinc increased AKI']);
+
+  // Beyond
+  const nonresp = s.severe&&s.stOn&&ok(s.lille)&&s.lilleTime&&!s.lilleResp;
+  const noSteroid = s.severe&&!s.stOn&&s.stBar.length>0;
+  add('If not responding','Liver transplant evaluation',nonresp?'rec':noSteroid?'con':'na',
+    nonresp?['Severe disease not responding to supportive and drug therapy: evaluate','May be the only option and has been lifesaving','Candidacy and abstinence assessment per unit protocol']
+    :noSteroid?['Steroids not possible ('+s.stBar.join(', ')+'): if not improving with supportive care, evaluate early']:['Reserved for severe disease not responding to treatment']);
+  add('If not responding','Palliative care',nonresp&&!s.ltCand?'con':'na',[nonresp?(s.ltCand?'Transplant being assessed':'If not a transplant candidate; often multi-organ failure'):'Not indicated now']);
+  return O;
+}
+function renderMatrix(s){
+  const O=rows(s);let h='',g='';
+  O.forEach(o=>{if(o.g!==g){g=o.g;h+=`<tr class="grp"><td colspan="3">${g}</td></tr>`;}
+    h+=`<tr><td class="optname">${o.n}</td><td><span class="pill ${o.st}">${PILL[o.st]}</span></td><td><ul>${o.w.map(x=>'<li>'+x+'</li>').join('')}</ul></td></tr>`;});
+  $id('matrix').innerHTML=h;
+}
+
+function renderTL(s){
+  if(!s.severe){$id('tl').innerHTML='<p class="empty">'+(s.sevKnown?'Not needed: non-severe disease.':'Shown for severe disease.')+'</p>';return;}
+  const hd=s.hday, sd=s.stOn?s.stDay:NaN;
+  const steps=[
+    {t:'Hospital day 1',d:'Start IV NAC; infection, kidney and ICU assessment',day:1},
+    {t:'Days 2&ndash;5',d:'NAC 100 mg/kg over 24 h each day',day:2,end:5},
+    {t:'Hospital day 3+',d:'Earliest steroid start, if no infection / bleed / AKI',day:3},
+    {t:'Steroid day 4',d:'Optional early Lille (if discharge in a few days)',sday:4},
+    {t:'Steroid day 7',d:'Lille: &le;0.45 continue; &gt;0.45 stop',sday:7},
+    {t:'Steroid day 28',d:'Finish full dose',sday:28},
+    {t:'Weeks 5&ndash;6',d:'Taper over 2 weeks, then stop',sday:29,send:42}
+  ];
+  let h='<div class="tl">';
+  steps.forEach(x=>{
+    let cls='';
+    if(x.day&&ok(hd)){const e=x.end||x.day; if(hd>=x.day&&hd<=e&&!(x.day===3&&s.stOn)) cls='now'; else if(hd>e) cls='past';}
+    if(x.sday&&ok(sd)){const e=x.send||x.sday; if(sd>=x.sday&&sd<=e) cls='now'; else if(sd>e) cls='past'; else cls='';}
+    h+=`<div class="${cls}"><b>${x.t}</b>${x.d}</div>`;
+  });
+  h+='</div><p class="hint">Highlighted: where the patient is now (from hospital day and steroid day).</p>';
+  $id('tl').innerHTML=h;
+}
+
+function renderDoses(s){
+  let h='<div class="dose">';
+  if(ok(s.wt)){
+    const w=Math.min(s.wt,100);
+    h+=`<div><b>Calories ${f(35*s.wt,0)} kcal/day</b><span>35 kcal/kg/day</span></div>`;
+    h+=`<div><b>Protein ${f(1.2*s.wt,0)}&ndash;${f(1.5*s.wt,0)} g/day</b><span>1.2&ndash;1.5 g/kg/day; no protein restriction</span></div>`;
+    if(s.severe){
+      h+=`<div><b>NAC day 1, bag 1: ${f(150*w,0)} mg</b><span>150 mg/kg in 250 mL 5% dextrose over 30 min</span></div>`;
+      h+=`<div><b>NAC day 1, bag 2: ${f(50*w,0)} mg</b><span>50 mg/kg in 500 mL 5% dextrose over 4 h</span></div>`;
+      h+=`<div><b>NAC day 1, bag 3: ${f(100*w,0)} mg</b><span>100 mg/kg in 1 L 5% dextrose over 16 h</span></div>`;
+      h+=`<div><b>NAC days 2&ndash;5: ${f(100*w,0)} mg/day</b><span>100 mg/kg in 1 L 5% dextrose over 24 h, daily for 4 days${s.wt>100?'<br><b>Dosed on 100 kg (weight &gt;100 kg)</b>':''}</span></div>`;
+    }
+  } else h+='<div><b>Enter weight</b><span>for nutrition and NAC doses</span></div>';
+  if(s.severe){
+    h+=`<div><b>Prednisolone 40 mg/day</b><span>Oral, 28 days. Alternatives: IV methylprednisolone 32 mg/day; prednisone 40 mg/day</span></div>`;
+    h+=`<div><b>Taper</b><span>After day 28 in responders: over 2 weeks, then stop. Alternative: 40 mg tapered by 10 mg/week over 4 weeks (fewer infections at 90 days, same mortality)</span></div>`;
+  }
+  h+='</div>';
+  $id('doses').innerHTML=h;
+}
+
+function renderDC(s){
+  const C=[
+    [!s.unstable,'Haemodynamically stable'],
+    [(s.inf==='none')||(s.inf==='tx'&&ok(s.abxH)&&s.abxH>=48&&!s.febrile),'Infection ruled out, or afebrile with &ge;48 h antibiotics'],
+    [!s.wd,'No signs of alcohol withdrawal'],
+    [s.soc,'Sufficient social support']
+  ];
+  const all=C.every(c=>c[0]);
+  let h='<ul class="plain">'+C.map(c=>`<li>${c[0]?'&#10003;':'<span class="urg">&#10007;</span>'} ${c[1]}</li>`).join('')+'</ul>';
+  h+=`<p style="margin:8px 0 4px"><b>${all?'Meets discharge criteria':'Not ready for discharge'}</b> (jaundice need not have resolved).</p>`;
+  h+='<ul class="plain">';
+  if(!s.rehab) h+='<li><b>Arrange outpatient alcohol rehabilitation</b> during or soon after discharge: reduces readmission and death.</li>';
+  h+='<li><b>Clinic within '+(s.severe?'2 weeks':'1&ndash;2 weeks')+'</b>: CBC with platelets, metabolic panel with bilirubin, ALP and enzymes, INR, phosphatidylethanol (PEth).</li>';
+  if(s.severe&&s.stOn&&s.lilleResp) h+='<li>Continue steroids to day 28, then 2-week taper.</li>';
+  h+='<li>After recovery: if no biopsy was done and no portal hypertension, assess fibrosis with transient elastography. Most severe cases already have cirrhosis; only about 10% recompensate.</li>';
+  h+='</ul>';
+  $id('dc').innerHTML=h;
+}
+
+function toggles(){
+  $id('abxBox').classList.toggle('hide',val('inf')!=='tx');
+  $id('stBox').classList.toggle('hide',!on('stOn'));
+}
+function render(){toggles();const s=state();renderTiles(s);renderBanner(s);renderPath(s);renderMatrix(s);renderTL(s);renderDoses(s);renderDC(s);}
+function resetAll(){
+  document.querySelectorAll('input[type=number]').forEach(i=>i.value='');
+  document.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);
+  document.querySelectorAll('select').forEach(x=>x.selectedIndex=0);
+  render();window.scrollTo(0,0);
+}
+document.addEventListener('input',render);document.addEventListener('change',render);
+render();
+</script>
+</body>
+</html>
