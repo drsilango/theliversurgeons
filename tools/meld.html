@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/gate.js"></script>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MELD Calculator</title>
+<meta name="theme-color" content="#0B5C73">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Liver Tools">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: lab-request slip on the left (input boxes), three score read-outs on the right, formulas as a footnote. */
+:root {
+  --bg: #EDF0F3;
+  --surface: #FFFFFF;
+  --ink: #14202B;
+  --muted: #566573;
+  --line: #D3DAE1;
+  --accent: #0B5C73;
+  --accent-soft: #E0EDF1;
+  --warn: #9A5B00;
+  --error: #B3261E;
+  --band-1: #3A8F78;
+  --band-2: #C99A1E;
+  --band-3: #D9722B;
+  --band-4: #C4412F;
+  --band-5: #8E1F2B;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F151B;
+    --surface: #18212A;
+    --ink: #E6ECF1;
+    --muted: #97A6B4;
+    --line: #2B3844;
+    --accent: #62BAD2;
+    --accent-soft: #16303A;
+    --warn: #E0A84A;
+    --error: #F2867E;
+    --band-1: #4FAE94;
+    --band-2: #DDB13A;
+    --band-3: #E88A45;
+    --band-4: #E0604E;
+    --band-5: #C24152;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F151B;
+  --surface: #18212A;
+  --ink: #E6ECF1;
+  --muted: #97A6B4;
+  --line: #2B3844;
+  --accent: #62BAD2;
+  --accent-soft: #16303A;
+  --warn: #E0A84A;
+  --error: #F2867E;
+  --band-1: #4FAE94;
+  --band-2: #DDB13A;
+  --band-3: #E88A45;
+  --band-4: #E0604E;
+  --band-5: #C24152;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+.page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 28px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+h1 {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+.lede { margin: 0; color: var(--muted); font-size: 14px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+}
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+}
+h2 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0;
+}
+.example-tag {
+  font-size: 12.5px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.example-tag[hidden] { display: none; }
+
+/* Input boxes */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label, .legend {
+  font-size: 14px;
+  font-weight: 500;
+}
+.box {
+  display: flex;
+  align-items: stretch;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.box:focus-within { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+.box input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-num);
+  font-size: 20px;
+  font-weight: 500;
+  padding: 10px 12px;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.box input::-webkit-outer-spin-button,
+.box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.box input:focus { outline: none; }
+.box input::placeholder { color: var(--muted); opacity: 0.55; font-weight: 400; }
+.box input:disabled { opacity: 0.45; }
+.unit {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+}
+.field.is-error .box { border-color: var(--error); }
+.hint { font-size: 12.5px; color: var(--muted); min-height: 4px; }
+.field.is-error .hint { color: var(--error); }
+.field.is-warn .hint { color: var(--warn); }
+
+.choices {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.seg {
+  display: inline-flex;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.seg label {
+  position: relative;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 9px 18px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.seg label + label { border-left: 1.5px solid var(--line); }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg label:has(input:checked) { background: var(--accent); color: var(--surface); }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -4px; }
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  max-width: 34ch;
+}
+.check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); flex: 0 0 auto; }
+.check small { display: block; color: var(--muted); font-size: 12.5px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 7px 14px;
+  cursor: pointer;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+button:hover { border-color: var(--accent); color: var(--accent); }
+button:focus-visible, .check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Score read-outs */
+.scores { display: flex; flex-direction: column; gap: 12px; }
+.score {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.score-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.score-name { font-size: 17px; font-weight: 600; }
+.score-sub { font-size: 12.5px; color: var(--muted); }
+.ver {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin-left: 4px;
+  white-space: nowrap;
+  vertical-align: 2px;
+}
+.score-value {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.score.is-empty .score-value { color: var(--muted); opacity: 0.5; }
+.track { position: relative; height: 8px; border-radius: 4px; background: var(--bg); border: 1px solid var(--line); }
+.fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 0;
+  border-radius: 3px;
+  background: var(--band-1);
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+.score[data-band="2"] .fill { background: var(--band-2); }
+.score[data-band="3"] .fill { background: var(--band-3); }
+.score[data-band="4"] .fill { background: var(--band-4); }
+.score[data-band="5"] .fill { background: var(--band-5); }
+.ticks {
+  position: relative;
+  height: 14px;
+  font-family: var(--font-num);
+  font-size: 11px;
+  color: var(--muted);
+}
+.ticks span { position: absolute; top: 0; transform: translateX(-50%); }
+.ticks span:first-child { transform: none; }
+.ticks span:last-child { transform: translateX(-100%); }
+.score-note { font-size: 12.5px; color: var(--muted); }
+.score-note:empty { display: none; }
+.copy-status { font-size: 12.5px; color: var(--muted); align-self: center; }
+
+/* Footnote */
+.notes h2 { margin-bottom: 12px; }
+.formula {
+  overflow-x: auto;
+  font-family: var(--font-num);
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 8px 12px;
+  background: var(--bg);
+  border-radius: 6px;
+  margin: 0 0 8px;
+}
+.notes ul { margin: 12px 0 0; padding-left: 18px; font-size: 14px; color: var(--muted); max-width: 72ch; }
+.notes li + li { margin-top: 4px; }
+.notes b { color: var(--ink); font-weight: 500; }
+
+@media (max-width: 760px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .score-value { font-size: 36px; }
+  .page { padding: 20px 16px 32px; }
+}
+@media (max-width: 420px) {
+  .fields { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fill { transition: none; }
+}
+.apphome { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 14px; font-weight: 500; color: var(--accent); text-decoration: none; padding: 5px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); }
+.apphome:hover { border-color: var(--accent); }
+.apphome:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="apphome" href="/">&larr; All tools</a>
+  <header>
+    <h1>MELD Calculator</h1>
+    <p class="lede">Enter the labs. All four scores update as you type.</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="inputs-title">
+      <div class="panel-head">
+        <h2 id="inputs-title">Patient values</h2>
+        <span class="example-tag" id="example-tag">Example values shown. Type over them.</span>
+      </div>
+      <form id="form" class="fields" novalidate>
+        <div class="field" id="f-bili">
+          <label for="bili">Total bilirubin</label>
+          <div class="box"><input id="bili" type="number" inputmode="decimal" step="any" min="0" placeholder="0.0" autocomplete="off"><span class="unit">mg/dL</span></div>
+          <div class="hint" id="h-bili"></div>
+        </div>
+        <div class="field" id="f-inr">
+          <label for="inr">INR</label>
+          <div class="box"><input id="inr" type="number" inputmode="decimal" step="any" min="0" placeholder="0.0" autocomplete="off"><span class="unit">ratio</span></div>
+          <div class="hint" id="h-inr"></div>
+        </div>
+        <div class="field" id="f-cr">
+          <label for="cr">Serum creatinine</label>
+          <div class="box"><input id="cr" type="number" inputmode="decimal" step="any" min="0" placeholder="0.0" autocomplete="off"><span class="unit">mg/dL</span></div>
+          <div class="hint" id="h-cr"></div>
+        </div>
+        <div class="field" id="f-na">
+          <label for="na">Serum sodium</label>
+          <div class="box"><input id="na" type="number" inputmode="decimal" step="any" min="0" placeholder="000" autocomplete="off"><span class="unit">mEq/L</span></div>
+          <div class="hint" id="h-na"></div>
+        </div>
+        <div class="field" id="f-alb">
+          <label for="alb">Serum albumin</label>
+          <div class="box"><input id="alb" type="number" inputmode="decimal" step="any" min="0" placeholder="0.0" autocomplete="off"><span class="unit">g/dL</span></div>
+          <div class="hint" id="h-alb"></div>
+        </div>
+
+        <div class="choices">
+          <fieldset>
+            <legend class="legend">Sex</legend>
+            <div class="seg">
+              <label><input type="radio" name="sex" id="sex-f" value="F">Female</label>
+              <label><input type="radio" name="sex" id="sex-m" value="M">Male</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="legend">Renal replacement</legend>
+            <label class="check" for="dialysis">
+              <input type="checkbox" id="dialysis">
+              <span>On dialysis<small>At least twice in the past week, or 24 hours of CVVHD</small></span>
+            </label>
+          </fieldset>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel results" aria-labelledby="scores-title">
+      <div class="panel-head">
+        <h2 id="scores-title">Scores</h2>
+        <div class="actions">
+          <span class="copy-status" id="copy-status" role="status"></span>
+          <button type="button" id="copy">Copy result</button>
+          <button type="button" id="clear">Clear all</button>
+        </div>
+      </div>
+      <div class="scores" aria-live="polite">
+        <div class="score is-empty" id="s-meld">
+          <div class="score-top">
+            <div><div class="score-name">MELD</div><div class="score-sub">Bilirubin, INR, creatinine</div></div>
+            <div class="score-value" id="v-meld">–</div>
+          </div>
+          <div>
+            <div class="track"><div class="fill" id="b-meld"></div></div>
+            <div class="ticks" aria-hidden="true"><span style="left:0">6</span><span style="left:11.76%">10</span><span style="left:41.18%">20</span><span style="left:70.59%">30</span><span style="left:100%">40</span></div>
+          </div>
+          <div class="score-note" id="n-meld"></div>
+        </div>
+        <div class="score is-empty" id="s-k08">
+          <div class="score-top">
+            <div><div class="score-name">MELD-Na <span class="ver">2008</span></div><div class="score-sub">Sodium counted below 140</div></div>
+            <div class="score-value" id="v-k08">–</div>
+          </div>
+          <div>
+            <div class="track"><div class="fill" id="b-k08"></div></div>
+            <div class="ticks" aria-hidden="true"><span style="left:0">6</span><span style="left:11.76%">10</span><span style="left:41.18%">20</span><span style="left:70.59%">30</span><span style="left:100%">40</span></div>
+          </div>
+          <div class="score-note" id="n-k08"></div>
+        </div>
+        <div class="score is-empty" id="s-na">
+          <div class="score-top">
+            <div><div class="score-name">MELD-Na <span class="ver">OPTN 2016</span></div><div class="score-sub">Sodium counted below 137</div></div>
+            <div class="score-value" id="v-na">–</div>
+          </div>
+          <div>
+            <div class="track"><div class="fill" id="b-na"></div></div>
+            <div class="ticks" aria-hidden="true"><span style="left:0">6</span><span style="left:11.76%">10</span><span style="left:41.18%">20</span><span style="left:70.59%">30</span><span style="left:100%">40</span></div>
+          </div>
+          <div class="score-note" id="n-na"></div>
+        </div>
+        <div class="score is-empty" id="s-m3">
+          <div class="score-top">
+            <div><div class="score-name">MELD 3.0</div><div class="score-sub">Adds albumin and sex</div></div>
+            <div class="score-value" id="v-m3">–</div>
+          </div>
+          <div>
+            <div class="track"><div class="fill" id="b-m3"></div></div>
+            <div class="ticks" aria-hidden="true"><span style="left:0">6</span><span style="left:11.76%">10</span><span style="left:41.18%">20</span><span style="left:70.59%">30</span><span style="left:100%">40</span></div>
+          </div>
+          <div class="score-note" id="n-m3"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel notes" aria-labelledby="notes-title">
+    <h2 id="notes-title">How the scores are calculated</h2>
+    <p class="formula">MELD = 9.57 × ln(Cr) + 3.78 × ln(Bili) + 11.2 × ln(INR) + 6.43</p>
+    <p class="formula">MELD-Na (2008) = MELD − Na − 0.025 × MELD × (140 − Na) + 140, using MELD before rounding</p>
+    <p class="formula">MELD-Na (OPTN 2016) = MELD + 1.32 × (137 − Na) − 0.033 × MELD × (137 − Na), applied when MELD &gt; 11</p>
+    <p class="formula">MELD 3.0 = 1.33 (if female) + 4.56 × ln(Bili) + 0.82 × (137 − Na) − 0.24 × (137 − Na) × ln(Bili) + 9.09 × ln(INR) + 11.14 × ln(Cr) + 1.85 × (3.5 − Alb) − 1.83 × (3.5 − Alb) × ln(Cr) + 6</p>
+    <ul>
+      <li><b>Lower bounds:</b> bilirubin, INR and creatinine below 1.0 are scored as 1.0.</li>
+      <li><b>Creatinine ceiling:</b> 4.0 mg/dL in MELD and both MELD-Na versions, 3.0 mg/dL in MELD 3.0. Dialysis sets creatinine to the ceiling.</li>
+      <li><b>Sodium</b> is scored within 125 to 137 mEq/L (125 to 140 in MELD-Na 2008). <b>Albumin</b> is scored within 1.5 to 3.5 g/dL.</li>
+      <li>Each score is rounded to a whole number and limited to 6 to 40. MELD 3.0 as written here is for adults.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+/* SCORING-START */
+function clamp(x, lo, hi) { return Math.min(Math.max(x, lo), hi); }
+
+// Original MELD. v: { bili, inr, cr, dialysis }. Returns the unrounded value.
+function meldRaw(v) {
+  var cr = v.dialysis ? 4 : clamp(v.cr, 1, 4);
+  var bili = Math.max(v.bili, 1);
+  var inr = Math.max(v.inr, 1);
+  return 9.57 * Math.log(cr) + 3.78 * Math.log(bili) + 11.2 * Math.log(inr) + 6.43;
+}
+function meld(v) { return clamp(Math.round(meldRaw(v)), 6, 40); }
+
+// MELD-Na (OPTN 2016): sodium term applies only when MELD(i) > 11.
+function meldNa(v) {
+  var i = Math.round(meldRaw(v));
+  var na = clamp(v.na, 125, 137);
+  var s = i > 11 ? i + 1.32 * (137 - na) - 0.033 * i * (137 - na) : i;
+  return clamp(Math.round(s), 6, 40);
+}
+
+// MELD-Na, older model (Kim 2008): uses the unrounded MELD, sodium scored within 125 to 140.
+function meldNa2008(v) {
+  var m = meldRaw(v);
+  var na = clamp(v.na, 125, 140);
+  return clamp(Math.round(m - na - 0.025 * m * (140 - na) + 140), 6, 40);
+}
+
+// MELD 3.0 (Kim 2021, OPTN 2023). v adds { alb, female }.
+function meld3(v) {
+  var cr = v.dialysis ? 3 : clamp(v.cr, 1, 3);
+  var lnB = Math.log(Math.max(v.bili, 1));
+  var lnI = Math.log(Math.max(v.inr, 1));
+  var lnC = Math.log(cr);
+  var dNa = 137 - clamp(v.na, 125, 137);
+  var dAlb = 3.5 - clamp(v.alb, 1.5, 3.5);
+  var s = 1.33 * (v.female ? 1 : 0)
+        + 4.56 * lnB
+        + 0.82 * dNa
+        - 0.24 * dNa * lnB
+        + 9.09 * lnI
+        + 11.14 * lnC
+        + 1.85 * dAlb
+        - 1.83 * dAlb * lnC
+        + 6;
+  return clamp(Math.round(s), 6, 40);
+}
+/* SCORING-END */
+
+(function () {
+  var FIELDS = [
+    { id: 'bili', name: 'bilirubin', lo: 0.1, hi: 60, unit: 'mg/dL' },
+    { id: 'inr',  name: 'INR',       lo: 0.7, hi: 15, unit: '' },
+    { id: 'cr',   name: 'creatinine', lo: 0.2, hi: 15, unit: 'mg/dL' },
+    { id: 'na',   name: 'sodium',    lo: 100, hi: 170, unit: 'mEq/L' },
+    { id: 'alb',  name: 'albumin',   lo: 0.8, hi: 6, unit: 'g/dL' }
+  ];
+  var EXAMPLE = { bili: '3.2', inr: '1.8', cr: '1.4', na: '131', alb: '2.8', sex: 'F', dialysis: false };
+  var $ = function (id) { return document.getElementById(id); };
+  var exampleShown = true;
+
+  function read() {
+    var v = {}, state = {};
+    FIELDS.forEach(function (f) {
+      var raw = $(f.id).value.trim();
+      if (raw === '') { v[f.id] = null; state[f.id] = 'empty'; return; }
+      var n = Number(raw);
+      if (!isFinite(n) || n <= 0) { v[f.id] = null; state[f.id] = 'invalid'; return; }
+      v[f.id] = n;
+      state[f.id] = (n < f.lo || n > f.hi) ? 'unusual' : 'ok';
+    });
+    v.dialysis = $('dialysis').checked;
+    v.sex = $('sex-f').checked ? 'F' : $('sex-m').checked ? 'M' : null;
+    v.female = v.sex === 'F';
+    return { v: v, state: state };
+  }
+
+  function boundHint(id, v) {
+    var x = v[id];
+    if (id === 'cr') {
+      if (v.dialysis) return 'Dialysis: scored as 4.0 (3.0 in MELD 3.0)';
+      if (x === null) return '';
+      if (x < 1) return 'Scored as 1.0 (lower bound)';
+      if (x > 4) return 'Scored as 4.0 (3.0 in MELD 3.0)';
+      if (x > 3) return 'Scored as 3.0 in MELD 3.0';
+      return '';
+    }
+    if (x === null) return '';
+    if ((id === 'bili' || id === 'inr') && x < 1) return 'Scored as 1.0 (lower bound)';
+    if (id === 'na' && x < 125) return 'Scored as 125 (lower bound)';
+    if (id === 'na' && x > 140) return 'Scored as 137 (140 in MELD-Na 2008)';
+    if (id === 'na' && x > 137) return 'Scored as 137, except in MELD-Na 2008';
+    if (id === 'alb' && x < 1.5) return 'Scored as 1.5 (lower bound)';
+    if (id === 'alb' && x > 3.5) return 'Scored as 3.5 (upper bound)';
+    return '';
+  }
+
+  function show(key, value, missing) {
+    var card = $('s-' + key);
+    if (value === null) {
+      card.classList.add('is-empty');
+      card.removeAttribute('data-band');
+      $('v-' + key).textContent = '–';
+      $('b-' + key).style.width = '0';
+      $('n-' + key).textContent = 'Needs ' + missing.join(', ');
+      return;
+    }
+    card.classList.remove('is-empty');
+    card.setAttribute('data-band', value >= 40 ? 5 : value >= 30 ? 4 : value >= 20 ? 3 : value >= 10 ? 2 : 1);
+    $('v-' + key).textContent = value;
+    $('b-' + key).style.width = ((value - 6) / 34 * 100).toFixed(1) + '%';
+    $('n-' + key).textContent = value === 40 ? 'At the maximum of 40' : value === 6 ? 'At the minimum of 6' : '';
+  }
+
+  var last = {};
+  function update() {
+    var r = read(), v = r.v, st = r.state;
+
+    FIELDS.forEach(function (f) {
+      var wrap = $('f-' + f.id), hint = $('h-' + f.id);
+      wrap.classList.remove('is-error', 'is-warn');
+      if (st[f.id] === 'invalid') {
+        wrap.classList.add('is-error');
+        hint.textContent = 'Enter a number above 0';
+      } else if (st[f.id] === 'unusual' && !(f.id === 'cr' && v.dialysis)) {
+        wrap.classList.add('is-warn');
+        hint.textContent = 'Unusual value. Check it' + (f.unit ? ' is in ' + f.unit : '') + '.';
+      } else {
+        hint.textContent = boundHint(f.id, v);
+      }
+    });
+
+    var needCr = !v.dialysis && v.cr === null;
+    var base = [];
+    if (v.bili === null) base.push('bilirubin');
+    if (v.inr === null) base.push('INR');
+    if (needCr) base.push('creatinine');
+    var forNa = base.concat(v.na === null ? ['sodium'] : []);
+    var for3 = forNa.concat(v.alb === null ? ['albumin'] : [], v.sex === null ? ['sex'] : []);
+
+    var calc = { bili: v.bili, inr: v.inr, cr: v.cr === null ? 1 : v.cr, na: v.na, alb: v.alb, female: v.female, dialysis: v.dialysis };
+    last = {
+      v: v,
+      meld: base.length ? null : meld(calc),
+      k08: forNa.length ? null : meldNa2008(calc),
+      na: forNa.length ? null : meldNa(calc),
+      m3: for3.length ? null : meld3(calc)
+    };
+    show('meld', last.meld, base);
+    show('k08', last.k08, forNa);
+    show('na', last.na, forNa);
+    show('m3', last.m3, for3);
+  }
+
+  function setValues(x) {
+    FIELDS.forEach(function (f) { $(f.id).value = x[f.id] || ''; });
+    $('sex-f').checked = x.sex === 'F';
+    $('sex-m').checked = x.sex === 'M';
+    $('dialysis').checked = !!x.dialysis;
+  }
+
+  function onEdit() {
+    if (exampleShown) { exampleShown = false; $('example-tag').hidden = true; }
+    $('copy-status').textContent = '';
+    update();
+  }
+
+  $('form').addEventListener('input', onEdit);
+  $('form').addEventListener('change', onEdit);
+  $('form').addEventListener('submit', function (e) { e.preventDefault(); });
+
+  $('clear').addEventListener('click', function () {
+    setValues({});
+    onEdit();
+    $('bili').focus();
+  });
+
+  $('copy').addEventListener('click', function () {
+    var v = last.v, parts = [];
+    if (v.bili !== null) parts.push('Bilirubin ' + v.bili + ' mg/dL');
+    if (v.inr !== null) parts.push('INR ' + v.inr);
+    if (v.cr !== null) parts.push('Creatinine ' + v.cr + ' mg/dL');
+    if (v.na !== null) parts.push('Sodium ' + v.na + ' mEq/L');
+    if (v.alb !== null) parts.push('Albumin ' + v.alb + ' g/dL');
+    if (v.sex) parts.push(v.sex === 'F' ? 'Female' : 'Male');
+    parts.push(v.dialysis ? 'On dialysis' : 'No dialysis');
+    var dash = function (x) { return x === null ? 'not calculated' : x; };
+    var text = parts.join(', ') + '\nMELD ' + dash(last.meld) + ' | MELD-Na (2008) ' + dash(last.k08) + ' | MELD-Na (OPTN 2016) ' + dash(last.na) + ' | MELD 3.0 ' + dash(last.m3);
+    var status = $('copy-status');
+    try {
+      navigator.clipboard.writeText(text).then(
+        function () { status.textContent = 'Copied'; },
+        function () { status.textContent = 'Copy was blocked by the browser'; }
+      );
+    } catch (e) {
+      status.textContent = 'Copy was blocked by the browser';
+    }
+  });
+
+  setValues(EXAMPLE);
+  update();
+})();
+</script>
+</body>
+</html>

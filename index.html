@@ -71,9 +71,9 @@ footer{padding:22px 0;font-size:13px;color:var(--muted)}
 @media(max-width:700px){.tlist a{flex-wrap:wrap;gap:2px 12px}.tlist .nm{width:auto;flex:1 1 100%}.tlist .ar{display:none}}
 .group h2.band-h{display:flex;align-items:baseline;gap:12px;margin:0;padding:12px 18px;border-radius:10px 10px 0 0;color:#fff;font-size:19px;max-width:860px}
 .group h2.band-h small{color:rgba(255,255,255,.8);white-space:nowrap}
-.g0 h2.band-h{background:#0f6e66}.g1 h2.band-h{background:#1f4f7a}.g2 h2.band-h{background:#a5481f}
-.g0 .tlist{border-top:3px solid #0f6e66}.g1 .tlist{border-top:3px solid #1f4f7a}.g2 .tlist{border-top:3px solid #a5481f}
-.g0 .tlist .ar{color:#0f6e66}.g1 .tlist .ar{color:#1f4f7a}.g2 .tlist .ar{color:#a5481f}
+.g0 h2.band-h{background:#3b4a5a}.g1 h2.band-h{background:#0f6e66}.g2 h2.band-h{background:#1f4f7a}.g3 h2.band-h{background:#a5481f}
+.g0 .tlist{border-top:3px solid #3b4a5a}.g1 .tlist{border-top:3px solid #0f6e66}.g2 .tlist{border-top:3px solid #1f4f7a}.g3 .tlist{border-top:3px solid #a5481f}
+.g0 .tlist .ar{color:#3b4a5a}.g1 .tlist .ar{color:#0f6e66}.g2 .tlist .ar{color:#1f4f7a}.g3 .tlist .ar{color:#a5481f}
 .tlist{border-top:0}
 </style>
 </head>
@@ -93,7 +93,7 @@ footer{padding:22px 0;font-size:13px;color:var(--muted)}
     <div class="search" role="search">
       <label for="q" style="position:absolute;left:-9999px">Search tools</label>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#536271" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search tools - e.g. HCC, Alagille, hepatitis" autocomplete="off">
+      <input id="q" type="search" placeholder="Search tools - e.g. MELD, HCC, Alagille" autocomplete="off">
     </div>
     <div class="chips" id="chips" aria-label="Filter by area"></div>
   </div>
@@ -120,8 +120,9 @@ footer{padding:22px 0;font-size:13px;color:var(--muted)}
 <footer><div class="wrap">&copy; 2026 The Liver Surgeons, Coimbatore | <a href="/login.html" onclick="TLS_GATE.signOut();return false" style="color:inherit">Sign out</a></div></footer>
 
 <script>
-var GROUPS = ["Tools for liver diseases", "Tools for HCC", "Tools for pediatric liver diseases"];
+var GROUPS = ["Commonly used tools", "Tools for liver diseases", "Tools for HCC", "Tools for pediatric liver diseases"];
 var TOOLS = [
+  {g:"Commonly used tools", f:"meld.html", t:"MELD calculator", d:"MELD, MELD-Na (2008 and OPTN 2016) and MELD 3.0 from bilirubin, INR, creatinine, sodium and albumin, with a copyable result."},
   {g:"Tools for liver diseases", f:"alcohol-associated-hepatitis.html", t:"Alcohol-associated hepatitis", d:"Severity by MELD, Maddrey and Glasgow, safety checks before steroids, NAC and steroid timing, Lille response and what to do next."},
   {g:"Tools for liver diseases", f:"ald-steatosis-cirrhosis.html", t:"Alcohol-associated steatosis and cirrhosis", d:"Stages the disease, then checks abstinence, nutrition, vaccines, HCC surveillance, portal hypertension and transplant referral."},
   {g:"Tools for HCC", f:"hcc-liver-limited.html", t:"Liver-limited HCC treatment", d:"Resection, transplant, ablation (RFA / MWA, IRE, PEI), TACE, TARE, SBRT, HAIC and combinations, each checked against tumour, liver and patient."},
