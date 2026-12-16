@@ -61,6 +61,14 @@ section.band{padding:64px 0;border-top:1px solid var(--line)}
 .contact a{color:#8fd3c9}
 footer{padding:22px 0;font-size:13px;color:var(--muted)}
 @media(max-width:640px){.nav nav{display:none}.hero{padding-top:44px;padding-bottom:24px}}
+.tlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:860px}
+.tlist li{border-bottom:1px solid var(--line)}
+.tlist a{display:flex;align-items:baseline;gap:16px;padding:14px 4px;text-decoration:none;color:var(--ink)}
+.tlist a:hover{background:var(--soft)}
+.tlist .nm{font-family:Manrope,sans-serif;font-weight:700;font-size:17px;flex:none;width:300px}
+.tlist .ds{flex:1;font-size:14.5px;color:var(--muted)}
+.tlist .ar{flex:none;color:var(--teal);font-weight:600}
+@media(max-width:700px){.tlist a{flex-wrap:wrap;gap:2px 12px}.tlist .nm{width:auto;flex:1 1 100%}.tlist .ar{display:none}}
 </style>
 </head>
 <body>
@@ -137,10 +145,10 @@ var active = 'All';
   chipsEl.appendChild(b);
 });
 function card(x){
-  var a = document.createElement('a'); a.className = 'tool ready'; a.href = 'tools/' + x.f;
-  a.innerHTML = '<h3></h3><p></p><div class="foot"><span></span><span class="open">Open \u2192</span></div>';
-  a.querySelector('h3').textContent = x.t; a.querySelector('p').textContent = x.d;
-  return a;
+  var li = document.createElement('li'), a = document.createElement('a'); a.href = 'tools/' + x.f;
+  a.innerHTML = '<span class="nm"></span><span class="ds"></span><span class="ar">Open \u2192</span>';
+  a.querySelector('.nm').textContent = x.t; a.querySelector('.ds').textContent = x.d;
+  li.appendChild(a); return li;
 }
 function render(){
   var term = q.value.trim().toLowerCase(), shown = 0; groupsEl.innerHTML = '';
@@ -151,7 +159,7 @@ function render(){
     var sec = document.createElement('div'); sec.className = 'group';
     var h = document.createElement('h2'); h.textContent = a;
     var s = document.createElement('small'); s.textContent = list.length + (list.length > 1 ? ' tools' : ' tool'); h.appendChild(s);
-    var grid = document.createElement('div'); grid.className = 'grid';
+    var grid = document.createElement('ul'); grid.className = 'tlist';
     list.forEach(function(x){ grid.appendChild(card(x)); shown++; });
     sec.appendChild(h); sec.appendChild(grid); groupsEl.appendChild(sec);
   });
