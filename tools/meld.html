@@ -425,7 +425,7 @@ button:focus-visible, .check input:focus-visible { outline: 2px solid var(--acce
         </div>
         <div class="score is-empty" id="s-k08">
           <div class="score-top">
-            <div><div class="score-name">MELD-Na <span class="ver">2008</span></div><div class="score-sub">Sodium counted below 140</div></div>
+            <div><div class="score-name">MELD-Na <span class="ver">2008</span></div><div class="score-sub">Sodium counted below 140, at any MELD</div></div>
             <div class="score-value" id="v-k08">–</div>
           </div>
           <div>
@@ -436,7 +436,7 @@ button:focus-visible, .check input:focus-visible { outline: 2px solid var(--acce
         </div>
         <div class="score is-empty" id="s-na">
           <div class="score-top">
-            <div><div class="score-name">MELD-Na <span class="ver">OPTN 2016</span></div><div class="score-sub">Sodium counted below 137</div></div>
+            <div><div class="score-name">MELD-Na <span class="ver">OPTN 2016</span></div><div class="score-sub">Sodium counted below 137, only when MELD is above 11</div></div>
             <div class="score-value" id="v-na">–</div>
           </div>
           <div>
@@ -463,7 +463,7 @@ button:focus-visible, .check input:focus-visible { outline: 2px solid var(--acce
   <section class="panel notes" aria-labelledby="notes-title">
     <h2 id="notes-title">How the scores are calculated</h2>
     <p class="formula">MELD = 9.57 × ln(Cr) + 3.78 × ln(Bili) + 11.2 × ln(INR) + 6.43</p>
-    <p class="formula">MELD-Na (2008) = MELD − Na − 0.025 × MELD × (140 − Na) + 140, using MELD before rounding</p>
+    <p class="formula">MELD-Na (2008) = MELD − Na − 0.025 × MELD × (140 − Na) + 140, using the rounded MELD (6 to 40)</p>
     <p class="formula">MELD-Na (OPTN 2016) = MELD + 1.32 × (137 − Na) − 0.033 × MELD × (137 − Na), applied when MELD &gt; 11</p>
     <p class="formula">MELD 3.0 = 1.33 (if female) + 4.56 × ln(Bili) + 0.82 × (137 − Na) − 0.24 × (137 − Na) × ln(Bili) + 9.09 × ln(INR) + 11.14 × ln(Cr) + 1.85 × (3.5 − Alb) − 1.83 × (3.5 − Alb) × ln(Cr) + 6</p>
     <ul>
@@ -496,9 +496,9 @@ function meldNa(v) {
   return clamp(Math.round(s), 6, 40);
 }
 
-// MELD-Na, older model (Kim 2008): uses the unrounded MELD, sodium scored within 125 to 140.
+// MELD-Na, older model (Kim 2008): uses the rounded MELD (6 to 40), sodium scored within 125 to 140.
 function meldNa2008(v) {
-  var m = meldRaw(v);
+  var m = meld(v);
   var na = clamp(v.na, 125, 140);
   return clamp(Math.round(m - na - 0.025 * m * (140 - na) + 140), 6, 40);
 }
@@ -626,6 +626,9 @@ function meld3(v) {
     show('meld', last.meld, base);
     show('k08', last.k08, forNa);
     show('na', last.na, forNa);
+    if (last.na !== null && last.meld !== null && Math.round(meldRaw(calc)) <= 11 && v.na < 137) {
+      $('n-na').textContent = 'MELD is 11 or below, so sodium is not added (OPTN rule)';
+    }
     show('m3', last.m3, for3);
   }
 
