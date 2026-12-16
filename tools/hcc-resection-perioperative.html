@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/gate.js"></script>
+<meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resectable HCC: Perioperative, Adjuvant and Surveillance Decisions</title>
+<style>
+:root{--navy:#0f2a44;--teal:#0e7c86;--tl:#e6f4f5;--bg:#f4f6f9;--card:#fff;--line:#dde3ea;--txt:#1d2733;--mut:#5b6876;
+--g:#1f8a4c;--gl:#e7f5ec;--b:#2463b5;--bl:#e8f0fb;--a:#a86a12;--al:#fdf4e3;--r:#c0392b;--rl:#fbeaea;--n:#6b7785;--nl:#eef1f4;--p:#6b3fa0;--pl:#f2ecf9;--u:#0b6e4f;--ul:#e3f4ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.45}
+header{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;padding:18px 22px}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;opacity:.85;font-size:13px}
+.toolbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.toolbar button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+.toolbar button:hover{background:rgba(255,255,255,.28)}
+.phases{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.phases button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);padding:7px 14px;border-radius:18px;cursor:pointer;font-size:13px}
+.phases button.on{background:#fff;color:var(--navy);font-weight:700}
+main{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:18px;padding:18px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.step{background:var(--teal);color:#fff;border-radius:50%;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input[type=number],input[type=date],select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:14px;background:#fff;color:var(--txt)}
+input:focus,select:focus{outline:2px solid var(--tl);border-color:var(--teal)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:6px 0;cursor:pointer}
+.chk input{margin-top:3px}
+.hint{font-size:12px;color:var(--mut);margin-top:3px}
+.sub{font-size:12px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 2px}
+.hide{display:none!important}
+.banner{border-radius:10px;padding:14px 16px;margin-bottom:14px;border-left:6px solid var(--n);background:var(--nl)}
+.banner h3{margin:0 0 4px;font-size:17px}.banner p{margin:0;font-size:13.5px}
+.b-g{border-color:var(--g);background:var(--gl)}.b-b{border-color:var(--b);background:var(--bl)}
+.b-a{border-color:var(--a);background:var(--al)}.b-r{border-color:var(--r);background:var(--rl)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fbfcfd}
+.tile .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.tile .v{font-size:19px;font-weight:700;color:var(--navy);margin:2px 0}
+.tile .i{font-size:12.5px;color:var(--mut)}
+.tile.warn{border-color:#efc27a;background:var(--al)}.tile.bad{border-color:#e9a3a3;background:var(--rl)}.tile.ok{border-color:#9fd4b3;background:var(--gl)}
+.decide{border:2px solid var(--teal);background:var(--tl);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.decide .lbl{font-size:11.5px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.6px}
+.decide .txt{font-size:15.5px;font-weight:600;color:var(--navy);margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+tr.grp td{background:var(--nl);font-weight:700;color:var(--navy);font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;padding:6px 8px}
+tr.top td{background:#f3faf6}
+tr.past td{color:var(--mut)}
+tr.due td{background:var(--al);font-weight:600}
+td ul{margin:0;padding-left:16px}td li{margin:2px 0}
+.pill{display:inline-block;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+.pref{background:var(--g);color:#fff;border:1px solid var(--g)}
+.rec{background:var(--gl);color:var(--g);border:1px solid #9fd4b3}.con{background:var(--bl);color:var(--b);border:1px solid #a9c4ec}
+.cau{background:var(--al);color:var(--a);border:1px solid #efc27a}.no{background:var(--rl);color:var(--r);border:1px solid #e9a3a3}
+.na{background:var(--nl);color:var(--n);border:1px solid #cfd6dd}.inv{background:#fff;color:var(--p);border:1px dashed var(--p)}
+.optname{font-weight:600;color:var(--navy);min-width:150px}
+.optname small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.add{color:var(--p);background:var(--pl);border:1px solid #d3c1ea}
+.unit{color:var(--u);background:var(--ul);border:1px solid #9fd4bf}
+.easl{color:#1b4f9c;background:#e3ecfa;border:1px solid #9db8e6}
+.empty{color:var(--mut);font-style:italic;font-size:13.5px}
+ul.plain{margin:4px 0 0;padding-left:18px}ul.plain li{margin:4px 0}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.refs{font-size:12.5px;color:var(--mut)}.refs ol{padding-left:18px}
+footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:var(--mut)}
+@media print{header .toolbar,.phases{display:none}main{grid-template-columns:1fr}.inputs{display:none}body{background:#fff}.card{break-inside:avoid}}
+.secttl{display:flex;align-items:center;gap:10px;margin:6px 0 10px;padding:10px 14px;border-radius:10px;background:var(--navy);color:#fff;font-size:16px;font-weight:700;scroll-margin-top:10px}
+.secttl span{background:#fff;color:var(--navy);border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.flow{list-style:none;margin:0;padding:0;counter-reset:st}
+.flow>li{position:relative;border:1px solid var(--line);border-left:5px solid var(--n);border-radius:8px;padding:10px 12px 10px 44px;margin:0 0 10px;background:#fbfcfd}
+.flow>li::before{counter-increment:st;content:counter(st);position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.flow .q{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.flow .ans{font-size:14.5px;font-weight:600;color:var(--navy);margin:3px 0}
+.flow .why{font-size:13px;color:var(--txt)}
+.flow .why ul{margin:3px 0 0;padding-left:16px}
+.flow li.s-g{border-left-color:var(--g)}.flow li.s-a{border-left-color:var(--a)}.flow li.s-r{border-left-color:var(--r)}.flow li.s-b{border-left-color:var(--b)}.flow li.s-n{border-left-color:#cfd6dd}
+</style>
+</head>
+<body>
+<header>
+  <h1>Resectable HCC &mdash; Perioperative, Adjuvant &amp; Surveillance Decisions</h1>
+  <p>Four decisions in order: (1) ready for resection and any neoadjuvant role, (2) adjuvant therapy after curative resection or ablation, (3) post-treatment surveillance plan and calendar, (4) treatment of recurrence. Royal Care Liver Transplant Unit.</p>
+  <div class="phases">
+    <button onclick="go('s1')">1 &middot; Before resection</button>
+    <button onclick="go('s2')">2 &middot; Adjuvant</button>
+    <button onclick="go('s3')">3 &middot; Surveillance</button>
+    <button onclick="go('s4')">4 &middot; Recurrence</button>
+  </div>
+  <div class="toolbar"><a href="/" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 14px;border-radius:6px;font-size:13px;text-decoration:none">&larr; All tools</a><button onclick="resetAll()">Reset</button><button onclick="window.print()">Print / Save PDF</button></div>
+</header>
+
+<main>
+<section class="inputs">
+  <div class="card">
+    <h2><span class="step">1</span>Tumour (imaging before surgery, pathology after)</h2>
+    <div class="row">
+      <div><label for="n">Number of tumours</label><input type="number" id="n" min="1" step="1"></div>
+      <div><label for="size">Largest tumour (cm)</label><input type="number" id="size" min="0" step="0.1"></div>
+    </div>
+    <label for="macro">Macrovascular invasion</label>
+    <select id="macro"><option value="">&mdash;</option><option value="none">None</option><option value="branch">Branch of portal / hepatic vein</option><option value="major">Major portal or hepatic vein</option></select>
+    <label class="chk"><input type="checkbox" id="organ"> Invasion of an organ other than the gallbladder, or visceral peritoneum perforation</label>
+    <label class="chk"><input type="checkbox" id="nodes"> Nodal or distant metastases</label>
+    <label class="chk"><input type="checkbox" id="rupt"> Spontaneous rupture / bleeding</label>
+    <div class="row">
+      <div><label for="afp">AFP before treatment (ng/mL)</label><input type="number" id="afp" min="0" step="1"></div>
+      <div><label for="sex">Sex</label><select id="sex"><option value="">&mdash;</option><option value="m">Male</option><option value="f">Female</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="age">Age (years)</label><input type="number" id="age" min="0" step="1"></div>
+      <div><label for="ecog">ECOG</label><select id="ecog"><option value="">&mdash;</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="multiSeg"> Multifocal, spread across several segments</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span>Liver and viral status</h2>
+    <div class="row3">
+      <div><label for="bili">Bilirubin (mg/dL)</label><input type="number" id="bili" min="0" step="0.1"></div>
+      <div><label for="alb">Albumin (g/dL)</label><input type="number" id="alb" min="0" step="0.1"></div>
+      <div><label for="inr">INR</label><input type="number" id="inr" min="0" step="0.01"></div>
+    </div>
+    <div class="row3">
+      <div><label for="cr">Creatinine (mg/dL)</label><input type="number" id="cr" min="0" step="0.01"></div>
+      <div><label for="ast">AST (U/L)</label><input type="number" id="ast" min="0" step="1"></div>
+      <div><label for="alt">ALT</label><select id="alt"><option value="">&mdash;</option><option value="n">Normal</option><option value="h">Raised</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="asc">Ascites</label><select id="asc"><option value="">&mdash;</option><option value="1">None</option><option value="2">Mild / controlled</option><option value="3">Moderate&ndash;severe</option></select></div>
+      <div><label for="he">Encephalopathy</label><select id="he"><option value="">&mdash;</option><option value="1">None</option><option value="2">Grade 1&ndash;2</option><option value="3">Grade 3&ndash;4</option></select></div>
+    </div>
+    <label for="liver">Background liver</label>
+    <select id="liver"><option value="">&mdash;</option><option value="normal">Normal / minimal fibrosis</option><option value="fib">Fibrosis, not cirrhotic</option><option value="cirr">Cirrhosis</option></select>
+    <label class="chk"><input type="checkbox" id="csph"> Clinically significant portal hypertension</label>
+    <div class="sub">Viral hepatitis</div>
+    <div class="row">
+      <div><label for="hbv">Hepatitis B</label><select id="hbv"><option value="">Not known</option><option value="neg">HBsAg negative</option><option value="pos">HBsAg positive</option></select></div>
+      <div><label for="dna">HBV DNA (IU/mL)</label><input type="number" id="dna" min="0" step="1"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="naOn"> Already on entecavir / tenofovir</label>
+    <div class="row">
+      <div><label for="hcv">Hepatitis C</label><select id="hcv"><option value="">Not known</option><option value="neg">Negative / cured</option><option value="pos">Viraemic</option></select></div>
+      <div><label for="daa">DAA treatment</label><select id="daa"><option value="">&mdash;</option><option value="none">Not started</option><option value="done">Completed / SVR</option></select></div>
+    </div>
+    <div class="sub">Other causes</div>
+    <label class="chk"><input type="checkbox" id="alc"> Alcohol-related</label>
+    <label class="chk"><input type="checkbox" id="mash"> MASH / diabetes / obesity</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">3</span>Resection planning</h2>
+    <label class="chk"><input type="checkbox" id="chestCT"> Chest CT done</label>
+    <label class="chk"><input type="checkbox" id="majorHx"> Major hepatectomy planned (&gt;2 segments)</label>
+    <label class="chk"><input type="checkbox" id="lap"> Laparoscopic / minimally invasive approach feasible</label>
+    <label class="chk"><input type="checkbox" id="sevCom"> Significant comorbidities</label>
+    <label for="flr">Future liver remnant (volumetry)</label>
+    <select id="flr"><option value="">Not assessed</option><option value="ok">Adequate</option><option value="low">Insufficient</option></select>
+    <label for="pve">PVE / TARE for hypertrophy</label>
+    <select id="pve"><option value="">Not done</option><option value="grew">Done: remnant hypertrophied</option><option value="fail">Done: failed to hypertrophy</option></select>
+    <label class="chk"><input type="checkbox" id="trial"> Perioperative / adjuvant clinical trial available</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">4</span>Curative treatment done and pathology</h2>
+    <div class="row">
+      <div><label for="tx">Curative treatment</label><select id="tx"><option value="">Not yet done</option><option value="res">Resection</option><option value="abl">Ablation</option></select></div>
+      <div><label for="sdate">Date</label><input type="date" id="sdate"></div>
+    </div>
+    <label for="resp">Response</label>
+    <select id="resp"><option value="">&mdash;</option><option value="cr">Complete (R0 resection / complete ablation)</option><option value="inc">Incomplete (R1 / residual enhancement)</option></select>
+    <div class="row">
+      <div><label for="margin">Resection margin</label><select id="margin"><option value="">&mdash;</option><option value="w">&gt;1 cm</option><option value="n">&le;1 cm</option></select></div>
+      <div><label for="grade">Differentiation</label><select id="grade"><option value="">&mdash;</option><option value="wm">Well / moderate</option><option value="poor">Poor</option></select></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="mvi"> Microvascular invasion</label>
+    <label class="chk"><input type="checkbox" id="sat"> Satellite nodules</label>
+    <label class="chk"><input type="checkbox" id="nocap"> No tumour capsule</label>
+    <div class="sub">Surveillance plan</div>
+    <label for="iv">Interval for the first 2 years</label>
+    <select id="iv"><option value="3">Every 3 months</option><option value="4">Every 4 months</option><option value="6">Every 6 months</option></select>
+    <label class="chk"><input type="checkbox" id="ext"> After 2 years, extend to 12-monthly (only allowed for low / intermediate risk)</label>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">5</span>Recurrence (if found)</h2>
+    <label for="rsite">Site</label>
+    <select id="rsite"><option value="">No recurrence</option><option value="liver">Liver only</option><option value="extra">Extrahepatic (&plusmn; liver)</option></select>
+    <div class="row">
+      <div><label for="rn">Recurrent nodules</label><input type="number" id="rn" min="1" step="1"></div>
+      <div><label for="rsize">Largest (cm)</label><input type="number" id="rsize" min="0" step="0.1"></div>
+    </div>
+    <label for="rmonths">Months after treatment (blank = from date)</label><input type="number" id="rmonths" min="0" step="1">
+    <label for="rafp">AFP at recurrence (ng/mL)</label><input type="number" id="rafp" min="0" step="1">
+    <label class="chk"><input type="checkbox" id="reRes"> Technically resectable again</label>
+    <label class="chk"><input type="checkbox" id="ltCand"> Fit transplant candidate (also used for transplant after high-risk pathology)</label>
+    <div class="row">
+      <div><label for="pivka">PIVKA-II (mAU/mL)</label><input type="number" id="pivka" min="0" step="1"></div>
+      <div><label for="pet">PET-CT</label><select id="pet"><option value="">Not done</option><option value="neg">Not avid</option><option value="pos">Avid</option></select></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="card"><h2>Snapshot</h2><div class="tiles" id="tiles"></div></div>
+
+  <div class="secttl" id="s1"><span>1</span>Before resection</div>
+  <div class="decide" id="d1"><div class="lbl">Decision point</div><div class="txt"></div></div>
+  <div class="card"><h2>Ready for resection?</h2><div id="ready"></div></div>
+  <div class="card"><h2>Neoadjuvant options</h2><table><thead><tr><th>Option</th><th>Status</th><th>Why</th></tr></thead><tbody id="mx1"></tbody></table></div>
+
+  <div class="secttl" id="s2"><span>2</span>Adjuvant therapy after curative treatment</div>
+  <div class="decide" id="d2"><div class="lbl">Decision point</div><div class="txt"></div></div>
+  <div class="card"><h2>Adjuvant decision pathway</h2><ol class="flow" id="flow2"></ol></div>
+  <div class="card">
+    <h2>Every adjuvant option checked against this patient</h2>
+    <div class="legend"><span class="pill pref">Preferred</span><span class="pill rec">Recommended</span><span class="pill con">Option</span><span class="pill cau">Caution</span><span class="pill inv">Trial only</span><span class="pill no">Not recommended</span><span class="pill na">Not indicated</span>
+      <span class="tag unit">UNIT</span><span class="hint" style="margin:0">unit protocol</span><span class="tag add">ADDED</span><span class="hint" style="margin:0">beyond the topic</span><span class="tag easl">EASL</span><span class="hint" style="margin:0">EASL 2025 guideline</span></div>
+    <table><thead><tr><th>Option</th><th>Status</th><th>Why</th></tr></thead><tbody id="mx2"></tbody></table>
+  </div>
+
+  <div class="secttl" id="s3"><span>3</span>Post-treatment surveillance</div>
+  <div class="decide" id="d3"><div class="lbl">Decision point</div><div class="txt"></div></div>
+  <div class="card"><h2>Surveillance decision pathway</h2><ol class="flow" id="flow3"></ol></div>
+  <div class="card"><h2>Surveillance calendar</h2><div id="cal"></div></div>
+
+  <div class="secttl" id="s4"><span>4</span>Recurrence</div>
+  <div class="decide" id="d4"><div class="lbl">Decision point</div><div class="txt"></div></div>
+  <div class="card"><h2>Treatment of recurrence</h2><table><thead><tr><th>Option</th><th>Status</th><th>Why</th></tr></thead><tbody id="mx4"></tbody></table></div>
+
+  <div class="card"><h2>Liver care alongside</h2><div id="care"></div></div>
+
+  <div class="card refs">
+    <h2>References</h2>
+    <ol>
+      <li>Curley SA, Barnett CC, Abdalla EK, Singal AG. Management of potentially resectable hepatocellular carcinoma: Role of neoadjuvant and adjuvant therapy, and posttreatment surveillance. UpToDate (topic last updated Jun 12, 2026; literature review current through Nov 2026).</li>
+      <li>Qin S, Chen M, Cheng AL, et al. Atezolizumab plus bevacizumab versus active surveillance in patients with resected or ablated high-risk hepatocellular carcinoma (IMbrave050). Lancet 2023;402:1835.</li>
+      <li>Bruix J, Takayama T, Mazzaferro V, et al. Adjuvant sorafenib for hepatocellular carcinoma after resection or ablation (STORM). Lancet Oncol 2015;16:1344.</li>
+      <li>Huang G, Lau WY, Wang ZG, et al. Antiviral therapy improves postoperative survival in patients with hepatocellular carcinoma: a randomized controlled trial. Ann Surg 2015;261:56.</li>
+      <li>Singal AG, Rich NE, Mehta N, et al. Direct-acting antiviral therapy for hepatitis C virus infection is associated with increased survival in patients with a history of hepatocellular carcinoma. Gastroenterology 2019;157:1253.</li>
+      <li>European Association for the Study of the Liver. EASL Clinical Practice Guidelines on the management of hepatocellular carcinoma. J Hepatol 2025;82:315&ndash;374.</li>
+    </ol>
+    <p>Decision support only; final decisions at the tumour board. Recommendations, thresholds and outcome figures come from the UpToDate topic. UNIT marks the unit's own rules (MELD &ge;10 limiting resection; up-to-seven, PIVKA-II &gt;400 and PET for salvage transplant). Active hepatitis B is taken as HBV DNA &gt;2000 IU/mL or raised ALT (the trial threshold). HBV DNA 10&#8310; copies/mL is about 1.8 &times; 10&#8309; IU/mL. EASL marks the EASL 2025 guideline. Where it differs from UpToDate (adjuvant TACE), both are shown and the status follows UpToDate; unit rules still decide where they apply. EASL replaces the earlier ADDED Child-Pugh B line (limited, minimally invasive resection allowed; major hepatectomy contraindicated).</p>
+  </div>
+</section>
+</main>
+<footer>Resectable HCC Perioperative, Adjuvant &amp; Surveillance Decisions &middot; single-file, works offline &middot; Royal Care Liver Transplant Unit, Coimbatore</footer>
+
+<script>
+const $id=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat($id(id).value);return isFinite(x)?x:NaN};
+const val=id=>$id(id).value;
+const on=id=>$id(id).checked;
+const ok=x=>isFinite(x);
+const f=(x,d=1)=>ok(x)?String(+x.toFixed(d)):'&ndash;';
+const U='<span class="tag unit">UNIT</span>', A='<span class="tag add">ADDED</span>', E='<span class="tag easl">EASL</span>';
+const PILL={pref:'Preferred',rec:'Recommended',con:'Option',cau:'Caution',inv:'Trial only',no:'Not recommended',na:'Not indicated'};
+const RANK={pref:0,rec:1,con:2,cau:3,inv:4,no:5,na:6};
+function go(id){$id(id).scrollIntoView({behavior:'smooth'});}
+function sci(x){return x>=1e4?x.toExponential(1).replace('e+',' &times; 10^'):f(x,0);}
+
+function childPugh(b,a,i,asc,he){
+  if(![b,a,i].every(ok)||!asc||!he) return null;
+  const sc=(b<2?1:b<=3?2:3)+(a>3.5?1:a>=2.8?2:3)+(i<1.7?1:i<=2.3?2:3)+(+asc)+(+he);
+  return {score:sc,cls:sc<=6?'A':sc<=9?'B':'C'};
+}
+function meld(b,i,c){
+  if(![b,i,c].every(ok)) return NaN;
+  b=Math.max(b,1);i=Math.max(i,1);c=Math.min(Math.max(c,1),4);
+  return Math.min(40,Math.max(6,Math.round(10*(0.957*Math.log(c)+0.378*Math.log(b)+1.12*Math.log(i)+0.643))));
+}
+
+function state(){
+  const s={};
+  ['n','size','afp','bili','alb','inr','cr','ast','dna','rn','rsize','rmonths','pivka','age','rafp'].forEach(k=>s[k]=num(k));
+  ['organ','nodes','rupt','csph','naOn','alc','mash','chestCT','majorHx','trial','mvi','sat','nocap','ext','reRes','ltCand','multiSeg','lap','sevCom'].forEach(k=>s[k]=on(k));
+  s.ecog=val('ecog')===''?NaN:+val('ecog');
+  ['macro','sex','alt','asc','he','liver','hbv','hcv','daa','flr','pve','tx','resp','margin','grade','rsite','pet','sdate','iv'].forEach(k=>s[k]=val(k));
+  s.cp=childPugh(s.bili,s.alb,s.inr,s.asc,s.he); s.cls=s.cp?s.cp.cls:null;
+  s.meld=meld(s.bili,s.inr,s.cr);
+  s.tum=ok(s.n)&&ok(s.size);
+  s.cirr=s.liver==='cirr';
+  s.majorVI=s.macro==='major'; s.anyMacro=s.macro==='branch'||s.macro==='major';
+  s.incurable=s.majorVI||s.organ||s.nodes;
+  s.hbvActive=s.hbv==='pos'&&((ok(s.dna)&&s.dna>2000)||s.alt==='h');
+  s.hbvHighLoad=ok(s.dna)&&s.dna>=1.8e5;
+  s.tRisk=s.tum&&((s.n===1&&s.size>5&&!s.anyMacro)||(s.n===1&&s.anyMacro)||(s.n>=2));
+  // surveillance risk tier (article): low = no MVI and no cirrhosis; intermediate = no MVI + cirrhosis, or solitary with MVI
+  if(s.liver&&s.tum&&s.tx){
+    if(!s.mvi&&!s.cirr) s.tier='low';
+    else if((!s.mvi&&s.cirr)||(s.mvi&&s.n===1)) s.tier='int';
+    else s.tier='high';
+    if(s.anyMacro) s.tier='high';
+  } else s.tier=null;
+  s.lateRF=[s.sex==='m'&&'male',s.cirr&&'cirrhosis',s.tum&&s.n>1&&'multiple tumours',s.sat&&'satellite nodules',s.tum&&s.size>5&&'size &gt;5 cm',(s.mvi||s.anyMacro)&&'vascular invasion'].filter(Boolean);
+  s.adverse=[s.mvi&&'microvascular invasion',s.anyMacro&&'macrovascular invasion',s.sat&&'satellite nodules',s.nocap&&'no capsule',s.grade==='poor'&&'poor differentiation',s.rupt&&'rupture',ok(s.afp)&&s.afp>400&&'AFP &gt;400 '+A,s.resp==='inc'&&'incomplete treatment'].filter(Boolean);
+  s.sd=s.sdate?new Date(s.sdate+'T00:00:00'):null;
+  s.mSince=s.sd?((Date.now()-s.sd.getTime())/(1000*3600*24*30.44)):NaN;
+  s.rM=ok(s.rmonths)?s.rmonths:s.mSince;
+  s.txName=s.tx==='res'?'resection':s.tx==='abl'?'ablation':'curative treatment';
+  s.milan=s.tum&&((s.n===1&&s.size<=5)||(s.n<=3&&s.size<=3));
+  s.hrPath=s.tx==='res'&&(s.sat||s.mvi||s.grade==='poor');
+  return s;
+}
+
+function tile(k,v,i,c=''){return `<div class="tile ${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="i">${i}</div></div>`;}
+function renderTiles(s){
+  let h='';
+  h+=tile('Child-Pugh',s.cp?s.cls+s.cp.score:'&ndash;',s.cp?(s.cls==='A'?'Resection range':s.cls==='B'?'Limited, minimally invasive only '+E:'Not for resection'):'Bilirubin, albumin, INR, ascites, HE',s.cls==='A'?'ok':s.cls==='B'?'warn':s.cls?'bad':'');
+  h+=tile('MELD',ok(s.meld)?s.meld:'&ndash;',ok(s.meld)?(s.meld>=10?'&ge;10: limits resection '+U:'&lt;10'):'',ok(s.meld)?(s.meld>=10?'warn':'ok'):'');
+  if(s.tum) h+=tile('Tumour',s.n+' &times; '+f(s.size)+' cm',s.size>5?'&gt;5 cm: 5-year survival 37% vs 63%':'&le;5 cm',s.size>5?'warn':'ok');
+  if(s.tier) h+=tile('Recurrence risk tier',{low:'Low',int:'Intermediate',high:'High'}[s.tier],{low:'No MVI, no cirrhosis',int:s.mvi?'Solitary with MVI':'No MVI, cirrhosis',high:s.anyMacro?'Macrovascular invasion':'MVI with multiple tumours'}[s.tier],{low:'ok',int:'warn',high:'bad'}[s.tier]);
+  if(s.hbv==='pos') h+=tile('Hepatitis B',s.hbvActive?'Active':'Inactive / unknown',ok(s.dna)?'DNA '+sci(s.dna)+' IU/mL':'Enter HBV DNA',s.hbvActive?'bad':'warn');
+  if(s.hcv==='pos') h+=tile('Hepatitis C','Viraemic',s.daa==='done'?'DAA completed':'DAA due',s.daa==='done'?'ok':'warn');
+  if(ok(s.mSince)) h+=tile('Since '+s.txName,f(s.mSince,0)+' months',s.mSince<24?'Intensive phase (first 2 years)':s.mSince<60?'6-monthly phase':'Beyond 5 years',s.mSince<24?'warn':'ok');
+  $id('tiles').innerHTML=h;
+}
+function setDecide(id,txt){const d=$id(id);d.querySelector('.txt').innerHTML=txt||'<span class="empty">Enter the details for this step.</span>';}
+function table(id,R){
+  let h='',g='';
+  R.forEach(o=>{if(o.g&&o.g!==g){g=o.g;h+=`<tr class="grp"><td colspan="3">${g}</td></tr>`;}
+    h+=`<tr class="${o.st==='pref'?'top':''}"><td class="optname">${o.n}${o.sub?'<small>'+o.sub+'</small>':''}</td><td><span class="pill ${o.st}">${PILL[o.st]}</span></td><td><ul>${o.w.filter(Boolean).map(x=>'<li>'+x+'</li>').join('')}</ul></td></tr>`;});
+  $id(id).innerHTML=h||'<tr><td colspan="3" class="empty">Enter details.</td></tr>';
+}
+function flow(id,steps){
+  $id(id).innerHTML=steps.map(x=>`<li class="s-${x.c||'n'}"><div class="q">${x.q}</div><div class="ans">${x.a}</div>${x.w&&x.w.length?'<div class="why"><ul>'+x.w.filter(Boolean).map(y=>'<li>'+y+'</li>').join('')+'</ul></div>':''}</li>`).join('');
+}
+
+/* ======== 1. BEFORE RESECTION ======== */
+function sec1(s){
+  const B=[],L=[];
+  if(s.incurable) B.push('Major portal / hepatic vein invasion, organ invasion or metastases (TNM IIIB&ndash;IV): usually not curable by resection; selected IIIB / IVA only at a centre of excellence');
+  if(s.cls==='C') B.push('Child-Pugh C: not for resection');
+  if(s.cls==='B') B.push(s.majorHx?'<b>Child-Pugh B with major hepatectomy (&gt;2 segments)</b>: absolute contraindication '+E:'Child-Pugh B: only a limited, minimally invasive resection; weigh against transplant or locoregional therapy '+E);
+  if(ok(s.meld)&&s.meld>=10) B.push('MELD '+s.meld+' (&ge;10): limits the success of resection '+U);
+  if(s.csph) B.push(s.majorHx?'<b>Clinically significant portal hypertension with major hepatectomy (&gt;2 segments)</b>: absolute contraindication '+E:'Clinically significant portal hypertension: only a limited, minimally invasive resection; weigh against alternatives '+E);
+  if(s.multiSeg) B.push('Multifocal across several segments: bridging or downstaging first; resect after a positive test of time '+E);
+  if(ok(s.ecog)&&s.ecog>=2) B.push('ECOG '+s.ecog+': performance status is part of the resection assessment '+E);
+  if(s.pve==='fail') B.push('Remnant failed to hypertrophy after PVE: do not pursue resection');
+  if(!s.chestCT) L.push('<b>Chest CT</b> to complete staging');
+  if(s.majorHx&&s.flr==='') L.push('<b>Volumetry</b> of the future liver remnant');
+  if(s.flr==='low'&&s.pve==='') L.push('<b>Insufficient remnant</b>: PVE or TARE for hypertrophy (preserved function, no severe portal hypertension); TACE before PVE can help');
+  if(s.rupt) L.push('<b>Ruptured HCC</b>: control bleeding, stage fully, laparoscopy before resection');
+  if(s.hbv==='pos'&&!s.naOn) L.push('<b>Start entecavir / tenofovir</b> before resection');
+  if(s.hbv==='') L.push('<b>Check HBsAg</b>');
+  if(s.hcv==='pos'&&s.daa!=='done') L.push('<b>Hepatitis C</b>: DAAs before or after surgery (see adjuvant step 2)');
+  L.push('<b>Multiparametric assessment</b> '+E+': liver function, portal hypertension, extent of hepatectomy, remnant volume, performance status and comorbidities'+(s.sevCom?' (significant comorbidities noted)':'')+'; aim for perioperative mortality &lt;3% and morbidity &lt;20%.');
+  if(s.mash) L.push('<b>MASLD</b> '+E+': assess and optimise metabolic risk factors before surgery (better long-term survival, higher perioperative morbidity).');
+  if(ok(s.age)&&s.age>=70) L.push('Age '+f(s.age,0)+': advanced age is not an absolute contraindication '+E+'.');
+  L.push((s.lap?'<b>Laparoscopic / minimally invasive</b> approach planned ':'<b>Approach</b>: laparoscopic / minimally invasive whenever feasible, especially anterolateral and superficial tumours ')+E+'.');
+  if(s.liver&&s.liver!=='cirr'&&s.tum&&s.n===1) L.push('<b>Single HCC, non-cirrhotic liver</b>: resection preferred, with or without satellites '+E+'.');
+  if(s.tum&&s.n===1&&s.size<=2&&s.cirr) L.push('<b>Solitary &le;2 cm in cirrhosis</b>: resection or ablation without preference; ablation preferred if a major hepatectomy is needed '+E+'.');
+  if(s.tum&&s.n>1&&s.cirr) L.push('Multiple tumours in cirrhosis: no preference between resection and locoregional therapy '+E+'.');
+  if(s.tum&&!s.milan&&s.ltCand) L.push('Do not use resection to downstage beyond-Milan HCC into transplant criteria '+E+'.');
+  let h='';
+  if(B.length) h+='<p style="margin:0 0 4px;color:var(--r)"><b>Barriers</b></p><ul class="plain">'+B.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  if(L.length) h+='<p style="margin:8px 0 4px"><b>To do before surgery</b></p><ul class="plain">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  if(s.tum&&s.tum&&s.n===1&&s.size<=5&&!s.anyMacro) h+='<p style="margin:8px 0 0">Outlook: solitary &le;5 cm without vascular invasion; 5-year survival up to 78% with a margin &gt;1 cm.</p>';
+  $id('ready').innerHTML=h||'<p class="empty">Enter tumour and liver details.</p>';
+  const R=[];const add=(n,sub,st,w)=>R.push({n,sub,st,w});
+  const hr=s.tum&&!s.majorVI&&(s.size>5||s.n>1||s.macro==='branch');
+  add('Neoadjuvant therapy outside a trial','','no',['Not routinely offered: no proven survival benefit','Neoadjuvant therapy only within prospective studies '+E]);
+  add('Perioperative camrelizumab + rivoceranib','CARES-009',hr?(s.trial?'inv':'cau'):'na',[hr?'Intermediate / high-risk resectable HCC: EFS 42 vs 19 months':'Trial population: tumour &gt;5 cm, multiple, or vascular invasion short of Vp4','Grade &ge;3 toxicity 38%, 2 deaths; OS not reported; Chinese, 77% HBV, 86% also had adjuvant TACE; not approved outside China']);
+  add('Neoadjuvant TACE / TARE / RT','',s.flr==='low'?'con':'no',[s.flr==='low'?'Before PVE when the remnant is small: blocks arterioportal shunts and helps hypertrophy':'No recurrence-free or overall survival benefit; TACE before resection may raise mortality']);
+  add('Portal vein embolisation','',s.flr==='low'?(s.pve==='fail'?'no':'rec'):'na',[s.flr==='low'?(s.pve==='fail'?'Failed to hypertrophy: do not resect':'Insufficient remnant, preserved function'):'Only for an insufficient remnant']);
+  table('mx1',R);
+  let d='';
+  if(s.tum&&s.cls){
+    const w=s.n+' &times; '+f(s.size)+' cm + Child-Pugh '+s.cls+s.cp.score+(ok(s.meld)?' + MELD '+s.meld:'');
+    if(s.incurable) d=w+' + major vascular / organ invasion: not for routine resection';
+    else if(B.length) d=w+': resolve barriers first ('+B.length+')';
+    else d=w+': <u>resect</u>; no neoadjuvant therapy outside a trial'+(s.hbv==='pos'&&!s.naOn?'; start HBV antiviral first':'');
+  }
+  if(s.tx) d=(s.tx==='res'?'Resection':'Ablation')+' already done'+(s.sd?' ('+fmt(s.sd)+')':'')+': this step is for reference; go to adjuvant (2) and surveillance (3)';
+  setDecide('d1',d);
+}
+
+/* ======== 2. ADJUVANT ======== */
+function sec2(s){
+  const st=[];
+  // Step 1: hepatitis B
+  if(s.hbv==='pos'){
+    if(s.hbvActive) st.push({q:'Step 1 &middot; Hepatitis B: is there active HBV disease?',a:'Yes &rarr; nucleos(t)ide analogue (entecavir / tenofovir), lifelong',c:'g',w:['HBV DNA '+(ok(s.dna)?sci(s.dna)+' IU/mL':'&ndash;')+(s.alt==='h'?', ALT raised':'')+': meets &gt;2000 IU/mL or raised ALT','Grade 1A: recurrence RR 0.50 at 1 year, 0.70 at 3 years; 5-year OS RR 1.40',s.hbvHighLoad?'Load &ge;10&#8310; copies/mL: higher late recurrence; antiviral reduces late recurrence (HR 0.35)':'',s.naOn?'Already on treatment: continue':'','Nucleos(t)ide analogues reduce de novo and recurrent HCC; tenofovir lowered late (not early) recurrence vs entecavir in a meta-analysis (aHR 0.58) '+E]});
+    else st.push({q:'Step 1 &middot; Hepatitis B: is there active HBV disease?',a:ok(s.dna)||s.alt?'No &rarr; treat per hepatitis B guidelines; oncologic benefit uncertain':'Unknown &rarr; check HBV DNA and ALT',c:'a',w:['Benefit is proven for active disease (high DNA, raised ALT); for low load it awaits trials','Drawbacks: lifelong, resistance (low with entecavir / tenofovir), kidney toxicity, cost']});
+  } else st.push({q:'Step 1 &middot; Hepatitis B',a:s.hbv==='neg'?'HBsAg negative &rarr; no HBV therapy':'Check HBsAg (and HBV DNA if positive)',c:s.hbv==='neg'?'n':'a'});
+  // Step 2: hepatitis C
+  if(s.hcv==='pos'&&s.daa!=='done') st.push({q:'Step 2 &middot; Hepatitis C: viraemic?',a:'Yes &rarr; DAA therapy (8&ndash;12 weeks)',c:'g',w:['Main benefit: less liver-related illness and death (mortality HR 0.54; greatest after resection / ablation and if recurrence-free)','<b>Timing</b>: before or after surgery are both acceptable; after: may wait 4&ndash;6 months to confirm complete response (active HCC lowers SVR)','Early-recurrence concern with DAAs has been disproven','EASL: effect of DAAs on recurrence is inconclusive, but fewer decompensations and better survival outweigh it '+E]});
+  else st.push({q:'Step 2 &middot; Hepatitis C',a:s.hcv==='pos'?'Treated &rarr; HCC risk persists after cure; keep surveillance':s.hcv==='neg'?'Not viraemic &rarr; no HCV therapy':'Check HCV',c:s.hcv===''?'a':'n'});
+  // Step 3: risk
+  let riskTxt='Enter tumour number, size, vascular invasion and background liver';
+  if(s.tum){
+    riskTxt=(s.tRisk?'Intermediate / high risk':'Low risk')+(s.tier?' (surveillance tier: '+{low:'low',int:'intermediate',high:'high'}[s.tier]+')':'');
+  }
+  st.push({q:'Step 3 &middot; Recurrence risk from pathology',a:riskTxt,c:s.tum?(s.tRisk||s.mvi?'a':'g'):'n',w:[s.tum?(s.tRisk?'Single &gt;5 cm, single with macrovascular invasion, or 2&ndash;3 tumours (adjuvant TACE trial definition)':'Single &le;5 cm without macrovascular invasion'):'',s.adverse.length?'Adverse features: '+s.adverse.join(', '):'',s.lateRF.length?'Late-recurrence risk factors: '+s.lateRF.join(', '):'']});
+  // Step 4: oncologic adjuvant
+  const anyRisk = s.tRisk||s.mvi||s.anyMacro;
+  let a4,c4='b',w4=[];
+  if(s.resp==='inc'){a4='Incomplete treatment &rarr; this is residual disease, not an adjuvant question: re-treat (re-resection, ablation, TACE) at tumour board';c4='r';}
+  else if(!s.tum){a4='Enter tumour details';c4='n';}
+  else if(anyRisk){a4='No proven adjuvant drug &rarr; offer a clinical trial'+(s.tRisk?'; adjuvant TACE is an option (UpToDate; EASL advises against)':'');w4=['Atezolizumab + bevacizumab, pembrolizumab, sorafenib and interferon are not recommended','EASL: no adjuvant treatment after resection or ablation (strong, LoE 2), adjuvant TACE included '+E,s.tRisk?'Adjuvant TACE: OS benefit in one HBV-related RCT for intermediate / high risk; standard in China only':'',(s.mvi||s.anyMacro)?'Microvascular invasion: hepatic arterial FOLFOX improved DFS (20 vs 10 months), not OS: investigational':'',s.anyMacro?'Portal vein tumour thrombus: TACE + sorafenib improved RFS and OS in one RCT: investigational':''];}
+  else {a4='Low risk &rarr; no adjuvant anticancer therapy; surveillance only';c4='g';w4=['Adjuvant TACE showed no benefit after resection of small (&lt;5 cm) HCC','EASL: no adjuvant treatment after resection or ablation '+E];}
+  st.push({q:'Step 4 &middot; Adjuvant anticancer therapy',a:a4,c:c4,w:w4});
+  // Step 5: transplant after high-risk pathology (EASL)
+  {let a5,c5='n',w5=[];
+   if(s.tx!=='res'){a5=s.tx==='abl'?'Not applicable after ablation (pathology not available)':'After resection: decided from pathology';}
+   else if(!s.hrPath){a5='No satellites, MVI or poor differentiation &rarr; not indicated';}
+   else {const pf=[s.sat&&'satellites',s.mvi&&'microvascular invasion',s.grade==='poor'&&'poor differentiation'].filter(Boolean).join(', ');
+     if(!s.ltCand){a5='High-risk pathology ('+pf+') &rarr; assess transplant candidacy';c5='a';}
+     else if(ok(s.mSince)&&s.mSince<6){a5='High-risk pathology ('+pf+') &rarr; observe until 6 months ('+f(6-s.mSince,0)+' to go), then reassess';c5='a';}
+     else if(!ok(s.mSince)){a5='High-risk pathology ('+pf+') &rarr; consider transplant after &gt;6 months of observation';c5='a';}
+     else {a5='High-risk pathology ('+pf+'), &gt;6 months observed &rarr; consider transplant if a survival benefit is predicted';c5='b';}
+     w5=['Resected patients with satellites, MVI or poor differentiation may be considered for transplant if a transplant survival benefit is shown and &gt;6 months have passed (weak) '+E,'Tumour board decision; check AFP and unit transplant criteria '+U];}
+   st.push({q:'Step 5 &middot; Transplant after high-risk pathology '+E,a:a5,c:c5,w:w5});}
+  // Step 5: liver care
+  st.push({q:'Step 6 &middot; Protect the liver',a:[s.alc&&'alcohol abstinence',s.mash&&'weight loss and diabetes control',s.cirr&&'cirrhosis care (varices, vaccination)'].filter(Boolean).join('; ')||'Vaccination (HAV / HBV) and cirrhosis care as needed',c:'n'});
+  flow('flow2',st);
+
+  const R=[];const add=(g,n,sub,stt,w)=>R.push({g,n,sub,st:stt,w});
+  if(s.hbv==='pos') add('Antiviral','Nucleos(t)ide analogue for HBV','',s.hbvActive?'pref':'con',[s.hbvActive?'Active HBV: recommended (Grade 1A)':'Inactive / low load: per HBV guidelines; oncologic benefit uncertain']);
+  if(s.hcv==='pos'&&s.daa!=='done') add('Antiviral','DAA for HCV','','rec',['Viraemic: endorsed; timing before or after treatment']);
+  add('Not recommended','Atezolizumab + bevacizumab','IMbrave050','no',['Early RFS gain not sustained; no OS benefit; more toxicity']);
+  add('Not recommended','Pembrolizumab','KEYNOTE-937','no',['No RFS benefit after resection or ablation']);
+  add('Not recommended','Sorafenib','STORM','no',['No OS, time-to-recurrence or RFS benefit (resection or ablation)']);
+  add('Not recommended','Interferon alfa','','no',['Not established; toxic; nucleos(t)ide analogues preferred for HBV']);
+  add('Optional / investigational','Adjuvant TACE','',!s.tum?'na':s.tRisk?'con':'no',[!s.tum?'Enter tumour details':s.tRisk?'Intermediate / high risk: OS benefit in an HBV-related RCT'+(s.hbv==='pos'?'':' (this patient not HBV: weaker basis)'):'Low risk: no benefit','EASL: adjuvant treatment after resection or ablation is not recommended (strong) '+E]);
+  add('Optional / investigational','Hepatic arterial infusion (FOLFOX)','',(s.mvi||s.anyMacro)?'inv':'na',[(s.mvi||s.anyMacro)?'MVI: DFS benefit only; China / HBV':'Studied in microvascular invasion']);
+  add('Optional / investigational','TACE + sorafenib','',s.anyMacro?'inv':'na',[s.anyMacro?'Resected HCC with PVTT: RFS and OS benefit in one RCT':'Studied with portal vein tumour thrombus']);
+  add('Optional / investigational','I-131 lipiodol','','inv',['Mixed results in two small trials']);
+  add('Optional / investigational','Clinical trial','',anyRisk?'rec':'con',['Other adjuvant therapies are investigational: enrol where available']);
+  if(s.tx==='res') add('Transplant','Transplant after high-risk pathology','',!s.hrPath?'na':(s.ltCand&&ok(s.mSince)&&s.mSince>=6)?'con':'cau',[!s.hrPath?'For satellites, MVI or poor differentiation':'Satellites / MVI / poor differentiation: consider transplant if a survival benefit is shown, after &gt;6 months of observation '+E]);
+  table('mx2',R);
+
+  let d='';
+  if(s.tum){
+    const v=[s.n+' &times; '+f(s.size)+' cm',s.anyMacro?'macrovascular invasion':s.mvi?'MVI':'no vascular invasion'];
+    if(s.hbv==='pos') v.push(s.hbvActive?'active HBV':'HBV inactive');
+    if(s.hcv==='pos'&&s.daa!=='done') v.push('HCV viraemic');
+    const act=[s.hbvActive&&'<u>nucleos(t)ide analogue</u>',(s.hcv==='pos'&&s.daa!=='done')&&'<u>DAA</u>',s.resp==='inc'?'re-treat residual disease':anyRisk?'clinical trial'+(s.tRisk?' or adjuvant TACE (optional; EASL advises against)':''):'no adjuvant anticancer therapy',s.hrPath&&s.ltCand?'consider transplant after &gt;6 months (EASL)':''].filter(Boolean);
+    d=v.join(' + ')+': '+act.join('; ');
+  }
+  setDecide('d2',d);
+}
+
+/* ======== 3. SURVEILLANCE ======== */
+function addMonths(d,m){const x=new Date(d);x.setMonth(x.getMonth()+m);return x;}
+function fmt(d){return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
+function sec3(s){
+  const iv=+s.iv; const extOK=s.tier==='low'||s.tier==='int'; const ext=s.ext&&extOK;
+  const st=[];
+  st.push({q:'Step 1 &middot; Is the patient recurrence-free after '+s.txName+'?',a:s.rsite?'No &rarr; go to section 4 (recurrence)':s.resp==='inc'?'Residual disease &rarr; re-treat before starting surveillance':s.tx?'Yes &rarr; start surveillance':'Enter the curative treatment and date',c:s.rsite||s.resp==='inc'?'r':s.tx?'g':'n'});
+  st.push({q:'Step 2 &middot; What to do at each visit',a:'Multiphase CT or MRI abdomen + CT chest + CT / MRI pelvis, and serum AFP',c:'b',w:['Imaging and AFP together at every visit (AFP is most useful if it was raised before treatment'+(ok(s.afp)?': baseline '+f(s.afp,0):'')+')','Report treated lesions with LI-RADS treatment response; ctDNA remains investigational','EASL 2025 gives no graded post-treatment surveillance schedule; this plan follows UpToDate '+E]});
+  st.push({q:'Step 3 &middot; How often in the first 2 years',a:'Every '+iv+' months (range 3&ndash;6)',c:'b',w:[s.tier==='high'?'High risk: favour the 3-month end':'',s.mvi||s.anyMacro||s.sat?'Early recurrence (&lt;2 years) usually reflects spread from the original tumour':'']});
+  let a4,c4='b',w4=[];
+  if(!s.tier){a4='Every 6 months (enter pathology to see if it can be stretched)';}
+  else if(s.tier==='high'){a4='Every 6 months &mdash; do not extend';c4='a';w4=['High risk (MVI with multiple tumours, or macrovascular invasion)'];}
+  else {a4=ext?'Every 12 months (risk-tailored)':'Every 6 months; 12-monthly is possible for this tier';c4=ext?'a':'g';w4=[(s.tier==='low'?'Low risk: no MVI, no cirrhosis':'Intermediate risk: '+(s.mvi?'solitary with MVI':'no MVI, cirrhosis')),'Stretching to 12 months did not lower detection in one study, but it was small, mostly HBV and not validated'];}
+  st.push({q:'Step 4 &middot; How often from year 2 to year 5',a:a4,c:c4,w:w4});
+  st.push({q:'Step 5 &middot; After 5 years',a:(s.cirr||s.hbv==='pos'||s.hcv==='pos'||s.lateRF.length>=2)?'Continue (ongoing risk) &mdash; usually 6-monthly HCC surveillance':'Continue by risk factors and patient / clinician preference',c:'b',w:['Late recurrences (&gt;2 years) are mostly new primaries in the diseased liver',s.lateRF.length?'Late-recurrence risk factors present: '+s.lateRF.join(', '):'']});
+  st.push({q:'Step 6 &middot; Why it matters',a:'Recurrence found on schedule is treatable for cure more often',c:'n',w:['Curative treatment 76% vs 36%; median OS 67 vs 20 months (regular vs irregular surveillance)','Most recurrences are intrahepatic: repeat hepatectomy, ablation, transplant, TACE or TARE']});
+  flow('flow3',st);
+
+  // calendar
+  if(!s.sd){$id('cal').innerHTML='<p class="empty">Enter the curative treatment date (step 4 of the inputs) to build the calendar.</p>';}
+  else {
+    const pts=[];
+    for(let m=iv;m<=24;m+=iv) pts.push(m);
+    const late=ext?12:6;
+    for(let m=24+late;m<=60;m+=late) pts.push(m);
+    const now=new Date(); let nx=false;
+    let h='<table><thead><tr><th>Visit</th><th>Due</th><th>Tests</th></tr></thead><tbody>';
+    pts.forEach(m=>{const d=addMonths(s.sd,m);let c='';if(d<now)c='past';else if(!nx){c='due';nx=true;}
+      h+=`<tr class="${c}"><td>${m} months${c==='due'?' &middot; <b>next</b>':''}</td><td>${fmt(d)}</td><td>CT / MRI abdomen, CT chest, pelvis + AFP</td></tr>`;});
+    h+=`<tr><td>After 60 months</td><td>&ndash;</td><td>${(s.cirr||s.hbv==='pos'||s.hcv==='pos')?'Continue 6-monthly (ongoing risk)':'By risk factors and preference'}</td></tr></tbody></table>`;
+    if(s.ext&&!extOK) h+='<p class="hint" style="color:var(--r)">12-monthly extension ignored: only allowed for low / intermediate risk.</p>';
+    $id('cal').innerHTML=h;
+  }
+  let d='';
+  if(s.tx&&s.tier) d=(s.tier==='high'?'High':s.tier==='low'?'Low':'Intermediate')+' risk after '+s.txName+': imaging + AFP every <u>'+iv+' months</u> to 2 years, then every <u>'+(ext?'12':'6')+' months</u> to 5 years'+(s.cirr?', then continue (cirrhosis)':'');
+  else if(s.tx) d='After '+s.txName+': imaging + AFP every '+iv+' months for 2 years, then 6-monthly for at least 5 years';
+  setDecide('d3',d);
+}
+
+/* ======== 4. RECURRENCE ======== */
+function sec4(s){
+  const R=[];const add=(n,sub,st,w)=>R.push({n,sub,st,w});
+  if(!s.rsite){add('No recurrence','','na',['Continue surveillance']);table('mx4',R);setDecide('d4','No recurrence: continue surveillance');return;}
+  if(s.rsite==='extra'){add('Systemic therapy','see <a href="/tools/hcc-systemic-therapy.html">systemic therapy tool</a>','pref',['Extrahepatic spread (&lt;20% of recurrences): poor prognosis']);table('mx4',R);setDecide('d4','Extrahepatic recurrence: <u>systemic therapy</u>');return;}
+  const rT=ok(s.rn)&&ok(s.rsize), ut7=rT?s.rn+s.rsize:NaN, w7=ok(ut7)&&ut7<=7, small=rT&&s.rn<=3&&s.rsize<=3;
+  add('Repeat hepatectomy','',s.reRes?(s.cls==='A'&&!(ok(s.meld)&&s.meld>=10)?'rec':'cau'):'na',[s.reRes?'Isolated recurrence: repeat hepatectomy':'Not marked resectable',s.reRes&&ok(s.meld)&&s.meld>=10?'MELD '+s.meld+' &ge;10 '+U:'']);
+  add('Thermal ablation','',small&&s.cls!=='C'?(s.reRes?'rec':'pref'):'na',[small?'&le;3 nodules &le;3 cm: effective alternative to repeat hepatectomy':'Beyond ablation size']);
+  {let st,w=[];
+   if(!rT){st='na';w=['Enter nodules and size'];}
+   else if(ok(s.rafp)&&s.rafp>1000){st='no';w=['<b>AFP '+f(s.rafp,0)+' &gt;1000</b>: absolute contraindication to transplant; list only after downstaging with AFP &le;1000 for &ge;3 months '+E];}
+   else if(w7){st=s.ltCand?((ok(s.pivka)&&s.pivka>400)||s.pet==='pos'?'cau':'rec'):'con';w=['Within up-to-seven ('+f(ut7,1)+') '+U+': salvage transplant',ok(s.pivka)&&s.pivka>400?'PIVKA-II &gt;400: caution '+U:'',s.pet==='pos'?'PET-avid: caution '+U:'',!s.ltCand?'Confirm candidacy':''];}
+   else {st=s.pet==='pos'?'no':'con';w=[s.pet==='pos'?'Beyond up-to-seven and PET-avid: not suitable '+U:'Beyond up-to-seven: downstage, then reassess '+U,'Downstage to within Milan; those who do not downstage are poor candidates '+E];}
+   if(s.pet&&st!=='na') w.push('PET is a unit biology marker; EASL does not recommend PET-CT for staging '+E);
+   add('Salvage liver transplant','',st,w);}
+  add('TACE or TARE','',rT&&!small?'rec':'con',['When not suitable for resection or ablation; see the <a href="/tools/hcc-liver-limited.html">liver-limited HCC tool</a>',rT&&s.rn===1&&s.tx==='abl'?'Single recurrence after ablation: SIRT or SBRT are alternatives to TACE '+E:'']);
+  table('mx4',R);
+  const best=R.slice().sort((a,b)=>RANK[a.st]-RANK[b.st])[0];
+  const late=ok(s.rM)&&s.rM>24;
+  setDecide('d4',(rT?s.rn+' nodule'+(s.rn>1?'s':'')+', largest '+f(s.rsize)+' cm':'Liver-only recurrence')+(ok(s.rM)?' at '+f(s.rM,0)+' months ('+(late?'late: likely new primary':'early: likely spread from original')+')':'')+(best&&RANK[best.st]<=1?': <u>'+best.n+'</u>':'')+(s.hbvActive?'; continue antiviral':''));
+}
+
+function renderCare(s){
+  const L=['<b>Underlying liver disease</b>: hepatitis A / B vaccination if needed, variceal screening and treatment'+(s.cirr?'; cirrhosis brings competing liver-related death and second primaries':'')+'.'];
+  if(s.alc) L.push('<b>Alcohol</b>: abstinence and AUD support.');
+  if(s.mash) L.push('<b>MASH</b>: weight loss and diabetes control.');
+  if(s.hbv==='pos') L.push('<b>HBV</b>: monitor kidney function and resistance on long-term therapy.');
+  L.push('<b>Lifestyle</b> '+E+': weight loss if obese, stop alcohol and tobacco; coffee may lower HCC risk. Statins, aspirin and metformin are not recommended for HCC prevention. Vaccinate high-risk HBV-seronegative people.');
+  $id('care').innerHTML='<ul class="plain">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+}
+
+function render(){const s=state();renderTiles(s);sec1(s);sec2(s);sec3(s);sec4(s);renderCare(s);}
+function resetAll(){
+  document.querySelectorAll('input[type=number],input[type=date]').forEach(i=>i.value='');
+  document.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);
+  document.querySelectorAll('select').forEach(x=>x.selectedIndex=0);
+  render();window.scrollTo(0,0);
+}
+document.addEventListener('input',render);document.addEventListener('change',render);
+render();
+</script>
+</body>
+</html>

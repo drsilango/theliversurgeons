@@ -67,6 +67,7 @@ td ul{margin:0;padding-left:16px}td li{margin:2px 0}
 .empty{color:var(--mut);font-style:italic;font-size:13.5px}
 ul.plain{margin:4px 0 0;padding-left:18px}ul.plain li{margin:4px 0}
 .legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.easl{display:inline-block;font-size:10.5px;font-weight:700;color:#1b4f9c;background:#e3ecfa;border:1px solid #9db8e6;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px}
 .refs{font-size:12.5px;color:var(--mut)}.refs ol{padding-left:18px}
 footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:var(--mut)}
 @media print{header .toolbar{display:none}main{grid-template-columns:1fr}.inputs{display:none}body{background:#fff}.card{break-inside:avoid}}
@@ -168,6 +169,9 @@ footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:v
       <label class="chk"><input type="checkbox" id="ctla"> Any prior CTLA-4 inhibitor (ipilimumab / tremelimumab)</label>
       <label class="chk"><input type="checkbox" id="anyIO"> Any prior PD-1 / PD-L1 inhibitor</label>
     </div>
+    <div class="sub">On treatment</div>
+    <label class="chk"><input type="checkbox" id="oligo"> Sustained response, with a single site of progression</label>
+    <label class="chk"><input type="checkbox" id="longResp"> Sustained response on immunotherapy: considering stopping</label>
   </div>
 </section>
 
@@ -181,7 +185,7 @@ footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:v
 
   <div class="card">
     <h2>Every regimen checked against this patient</h2>
-    <div class="legend"><span class="pill pref">Preferred</span><span class="pill rec">Recommended</span><span class="pill wait">Wait</span><span class="pill con">Option</span><span class="pill cau">Caution</span><span class="pill no">Not suitable</span><span class="pill na">Not for this line</span></div>
+    <div class="legend"><span class="pill pref">Preferred</span><span class="pill rec">Recommended</span><span class="pill wait">Wait</span><span class="pill con">Option</span><span class="pill cau">Caution</span><span class="pill no">Not suitable</span><span class="pill na">Not for this line</span><span class="easl">EASL</span><span class="hint" style="margin:0">EASL 2025 guideline</span></div>
     <table><thead><tr><th>Regimen</th><th>Status</th><th>Why</th></tr></thead><tbody id="matrix"></tbody></table>
   </div>
 
@@ -200,8 +204,9 @@ footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:v
       <li>Bruix J, Qin S, Merle P, et al. Regorafenib for patients with hepatocellular carcinoma who progressed on sorafenib (RESORCE). Lancet 2017;389:56.</li>
       <li>Abou-Alfa GK, Meyer T, Cheng AL, et al. Cabozantinib in patients with advanced and progressing hepatocellular carcinoma (CELESTIAL). N Engl J Med 2018;379:54.</li>
       <li>Zhu AX, Kang YK, Yen CJ, et al. Ramucirumab after sorafenib in patients with advanced hepatocellular carcinoma and increased AFP (REACH-2). Lancet Oncol 2019;20:282.</li>
+      <li>European Association for the Study of the Liver. EASL Clinical Practice Guidelines on the management of hepatocellular carcinoma. J Hepatol 2025;82:315&ndash;374.</li>
     </ol>
-    <p>Decision support only. Regimen choices, thresholds and doses come from the UpToDate topic. Items marked ADDED (active autoimmune disease as an immunotherapy caution) are standard practice not stated in the topic. Child-Pugh is calculated with the standard scoring table. Doses not given in the topic (pembrolizumab, tislelizumab, cabozantinib, ramucirumab, TRK inhibitors) are left to the label.</p>
+    <p>Decision support only. Regimen choices, thresholds and doses come from the UpToDate topic. Items marked ADDED (active autoimmune disease as an immunotherapy caution) are standard practice not stated in the topic. Child-Pugh is calculated with the standard scoring table. Doses not given in the topic (pembrolizumab, tislelizumab, cabozantinib, ramucirumab, TRK inhibitors) are left to the label. Items marked EASL come from the EASL 2025 guideline; the one place it changes a status is Child-Pugh B9, where all regimens drop to caution and supportive care or a trial is recommended.</p>
   </div>
 </section>
 </main>
@@ -214,6 +219,7 @@ const val=id=>$id(id).value;
 const on=id=>$id(id).checked;
 const ok=x=>isFinite(x);
 const f=(x,d=1)=>ok(x)?String(+x.toFixed(d)):'&ndash;';
+const E='<span class="easl">EASL</span>';
 const PILL={pref:'Preferred',rec:'Recommended',wait:'Wait',con:'Option',cau:'Caution',no:'Not suitable',na:'Not for this line'};
 const RANK={pref:0,rec:1,wait:2,con:3,cau:4,no:5,na:6};
 
@@ -227,7 +233,7 @@ function childPugh(b,a,i,asc,he){
 function state(){
   const s={};
   ['bili','biliU','alb','inr','wt','afp'].forEach(k=>s[k]=num(k));
-  ['iMet','iProg','iVasc','iBurden','iNoCur','l50','bd','lt','ai','bBleed','bArt','bWound','bPerf','bOther','bAc','ntrk','ret','msi','soraInt','ctla','anyIO'].forEach(k=>s[k]=on(k));
+  ['iMet','iProg','iVasc','iBurden','iNoCur','l50','bd','lt','ai','bBleed','bArt','bWound','bPerf','bOther','bAc','ntrk','ret','msi','soraInt','ctla','anyIO','oligo','longResp'].forEach(k=>s[k]=on(k));
   ['vp','asc','he','com','tempo','egd','hbv','hcv','line','prior'].forEach(k=>s[k]=val(k));
   s.ecog = val('ecog')===''?NaN:+val('ecog');
   s.cp = childPugh(s.bili,s.alb,s.inr,s.asc,s.he);
@@ -248,7 +254,7 @@ function state(){
 }
 
 /* ---------------- regimen evaluation ---------------- */
-function regimens(s){
+function regimens0(s){
   const R=[]; const add=(g,n,sub,st,w)=>R.push({g,n,sub,st,w:w.filter(Boolean)});
   const known = s.cls && ok(s.ecog);
   const noIO = s.lt?'<b>Prior liver transplant</b>: no immunotherapy (graft rejection up to 39%); trial only, with transplant hepatology':s.ai?'Active autoimmune disease <span class="add">ADDED</span>':'';
@@ -404,6 +410,26 @@ function regimens(s){
   return R;
 }
 
+function regimens(s){
+  const R=regimens0(s);
+  const combos=['Atezolizumab + bevacizumab','Tremelimumab + durvalumab (STRIDE)','Nivolumab + ipilimumab'];
+  R.forEach(r=>{
+    if(r.g==='First line'&&s.cls==='A'&&s.fit01&&!s.lt&&combos.includes(r.n)&&r.st!=='no') r.w.push('Child-Pugh A, ECOG 0&ndash;1: a combination with at least one PD-1 / PD-L1 inhibitor should be offered (strong); no evidence to prefer one '+E);
+    if(r.g==='First line'&&s.cls==='A'&&r.n==='Single-agent immunotherapy'&&r.st!=='no') r.w.push('Durvalumab or tislelizumab: non-inferior to sorafenib; mainly for those who cannot have a combination '+E);
+    if(r.g==='First line'&&s.cls==='A'&&(r.n==='Lenvatinib'||r.n==='Sorafenib')&&!s.lt) r.w.push('Lenvatinib and sorafenib remain first-line options '+E);
+    if(s.lt&&(r.n==='Lenvatinib'||r.n==='Sorafenib')) r.w.push('Recurrence after transplant not amenable to surgery or locoregional therapy: sorafenib or lenvatinib; ICIs not recommended (rejection) '+E);
+    if(r.g==='Second line'&&s.priorIO&&['Lenvatinib','Cabozantinib','Regorafenib','Sorafenib'].includes(r.n)) r.w.push('After stopping an ICI combination for progression or toxicity, TKIs can be considered (weak; no RCT data) '+E);
+    if(r.n==='Lenvatinib + TACE') r.w.push('EASL: TACE / SIRT should not be combined with TKIs in intermediate stage with large burden (strong) '+E);
+  });
+  if(s.cls==='B'&&s.cp){
+    R.forEach(r=>{if(r.g==='Supportive care') return;
+      if(s.cp.score>=9){if(r.st==='pref'||r.st==='rec'||r.st==='con'){r.st='cau';} if(r.st!=='no'&&r.st!=='na') r.w.push('<b>Child-Pugh B'+s.cp.score+'</b>: decompensated cirrhosis is not routinely treated outside a trial; EASL allows systemic therapy only in selected Child-Pugh 7&ndash;8 '+E);}
+    });
+    if(s.cp.score>=9){const sc=R.find(r=>r.g==='Supportive care'); if(sc){if(sc.st==='na'||sc.st==='con') sc.st='rec'; sc.w=sc.w.filter(x=>x.indexOf('Systemic therapy is an option')<0); sc.w.push('Child-Pugh B'+s.cp.score+': supportive care or a trial '+E);}}
+  }
+  return R;
+}
+
 function renderMatrix(s){
   const R=regimens(s); let h='',g='';
   R.forEach(o=>{ if(o.g!==g){g=o.g;h+=`<tr class="grp"><td colspan="3">${g}</td></tr>`;}
@@ -450,6 +476,8 @@ function renderBanner(s,R){
     const alt=R.filter(r=>r!==best&&(r.st==='rec'||r.st==='pref'))[0];
     d=why.join(' + ')+': <u>'+best.n+'</u>'+(best.st==='wait'?' after '+(s.egd==='untx'?'variceal treatment':'endoscopy')+(alt?' ('+alt.n+' if it cannot wait)':''):'');
   }
+  if(s.cls==='B'&&s.cp&&s.cp.score>=9&&!s.supportive) d='Child-Pugh B'+s.cp.score+' + ECOG '+s.ecog+': <u>supportive care or a clinical trial</u>; systemic therapy only in selected Child-Pugh 7&ndash;8 (EASL)';
+  if(s.oligo) d=(d?d+'. ':'')+'Single site of progression during a sustained response: <u>local therapy to that site and continue systemic therapy</u> (EASL)';
   if(d){$id('decide').classList.remove('hide');$id('decideTxt').innerHTML=d;} else $id('decide').classList.add('hide');
 }
 
@@ -461,6 +489,7 @@ function renderPre(s){
   L.push(s.hcv===''?'<b>Hepatitis C test</b> before treatment.':s.hcv==='pos'?'<b>Chronic hepatitis C</b>: serial liver tests; continue therapy unless they change dramatically; treat HCV once the tumour is controlled.':'Hepatitis C negative.');
   if(!s.line2&&s.cls==='A'&&s.ioOK&&!s.bevHard.length&&(s.egd===''||s.egd==='untx')) L.push('<b>Endoscopy within 6 months</b>'+(s.egd==='untx'?': treat varices':'')+' before atezolizumab + bevacizumab.');
   if(s.ioOK) L.push('<b>On checkpoint inhibitors</b>: transaminase rises are more common in HCC than other cancers; monitor liver tests.');
+  L.push('<b>Aetiology</b> (viral, alcohol, MASLD) should not change the choice of regimen '+E+'. All positive trials enrolled only Child-Pugh A, ECOG 0&ndash;1.');
   $id('pre').innerHTML='<ul class="plain">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
 }
 
@@ -483,7 +512,11 @@ function renderMon(s){
     '<b>Imaging</b>: contrast CT or MRI of abdomen and pelvis at 6&ndash;8 weeks, then every 2&ndash;3 months.',
     '<b>AFP</b>: serially if raised at baseline'+(ok(s.afp)?' (baseline '+f(s.afp,0)+')':'')+'.',
     '<b>Targeted / antiangiogenic regimens</b>: use modified RECIST (viability, not size). Loss of arterial enhancement without shrinkage can be an early response; necrosis can enlarge a lesion (pseudoprogression).',
-    '<b>Immunotherapy</b>: unusual response patterns occur; use immune-related response criteria and review with radiology or tumour board.'];
+    '<b>Immunotherapy</b>: unusual response patterns occur; use immune-related response criteria and review with radiology or tumour board.',
+    '<b>Single site of progression</b> during a sustained response: treat it locally and continue systemic therapy '+E+(s.oligo?' (applies to this patient)':'')+'.',
+    '<b>Stopping immunotherapy</b> after a sustained response: effect unknown; decide with the patient '+E+(s.longResp?' (applies to this patient)':'')+'.',
+    '<b>Beyond progression</b>: if no evidence-based next therapy, continuing is reasonable while the patient still benefits clinically '+E+'.',
+    '<b>Trials</b>: RECIST v1.1 is the primary response measure; mRECIST / iRECIST secondary '+E+'.'];
   $id('mon').innerHTML='<ul class="plain">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
 }
 

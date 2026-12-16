@@ -61,6 +61,7 @@ td ul{margin:0;padding-left:16px}td li{margin:2px 0}
 .tag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px}
 .add{color:var(--p);background:var(--pl);border:1px solid #d3c1ea}
 .unit{color:var(--u);background:var(--ul);border:1px solid #9fd4bf}
+.easl{color:#1b4f9c;background:#e3ecfa;border:1px solid #9db8e6}
 .empty{color:var(--mut);font-style:italic;font-size:13.5px}
 ul.plain{margin:4px 0 0;padding-left:18px}ul.plain li{margin:4px 0}
 .legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
@@ -72,7 +73,7 @@ footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:v
 <body>
 <header>
   <h1>Liver-Limited HCC &mdash; Treatment Decision Tool</h1>
-  <p>Every option checked against the tumour, the liver and the patient: resection, transplant, ablation, TACE (alone or with ablation), TARE, SBRT, HAIC, combinations and systemic therapy. Runs on the two UpToDate liver-directed therapy topics (ablation-eligible and not ablation-eligible) with the unit's own rules. Royal Care Liver Transplant Unit.</p>
+  <p>Every option checked against the tumour, the liver and the patient: resection, transplant, ablation, TACE (alone or with ablation), TARE, SBRT, HAIC, combinations and systemic therapy. Runs on the two UpToDate liver-directed therapy topics (ablation-eligible and not ablation-eligible) and the EASL 2025 HCC guideline, with the unit's own rules. Royal Care Liver Transplant Unit.</p>
   <div class="toolbar"><a href="/" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 14px;border-radius:6px;font-size:13px;text-decoration:none">&larr; All tools</a><button onclick="resetAll()">Reset</button><button onclick="window.print()">Print / Save PDF</button></div>
 </header>
 
@@ -85,6 +86,7 @@ footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:v
       <div><label for="size">Largest tumour (cm)</label><input type="number" id="size" min="0" step="0.1"></div>
     </div>
     <label class="chk"><input type="checkbox" id="bilobar"> Bilobar disease</label>
+    <label class="chk"><input type="checkbox" id="multiSeg"> Multifocal, spread across several segments</label>
     <label class="chk"><input type="checkbox" id="morph"> TACE-unsuitable morphology (confluent multinodular, massive / infiltrative, extranodular growth, poorly differentiated, disseminated nodules)</label>
     <label class="chk"><input type="checkbox" id="l50"> Tumour &gt;50% of liver</label>
     <label class="chk"><input type="checkbox" id="v30"> Tumour &gt;30% of liver volume</label>
@@ -124,23 +126,38 @@ footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:v
     <label class="chk"><input type="checkbox" id="hrs"> Hepatorenal syndrome</label>
     <label class="chk"><input type="checkbox" id="varUntx"> Untreated high-risk varices</label>
     <label class="chk"><input type="checkbox" id="tips"> Prior TIPS</label>
+    <label class="chk"><input type="checkbox" id="csph"> Clinically significant portal hypertension (HVPG &gt;10 mmHg, or varices / ascites / platelets &lt;100 with splenomegaly)</label>
+    <label class="chk"><input type="checkbox" id="noncirr"> Non-cirrhotic liver</label>
   </div>
 
   <div class="card">
     <h2><span class="step">3</span>Patient and candidacy</h2>
     <div class="row">
       <div><label for="ecog">ECOG</label><select id="ecog"><option value="">&mdash;</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+      <div><label for="age">Age (years)</label><input type="number" id="age" min="0" step="1"></div>
+    </div>
+    <div class="row">
       <div><label for="hbv">Hepatitis B</label><select id="hbv"><option value="">Not known</option><option value="neg">HBsAg negative</option><option value="pos">HBsAg positive</option></select></div>
+      <div></div>
     </div>
     <label class="chk"><input type="checkbox" id="sevCom"> Severe comorbidities</label>
+    <label class="chk"><input type="checkbox" id="masld"> MASLD / metabolic risk (diabetes, obesity)</label>
     <label class="chk"><input type="checkbox" id="priorRT"> Prior radiation to the liver</label>
     <div class="sub">Curative options (MDT)</div>
     <label class="chk"><input type="checkbox" id="resectable"> Technically resectable with adequate future liver remnant</label>
+    <label class="chk"><input type="checkbox" id="major2"> Resection would need &gt;2 segments (major hepatectomy)</label>
     <label class="chk"><input type="checkbox" id="majorRes"> Major (right) resection planned that needs portal vein embolisation</label>
+    <label class="chk"><input type="checkbox" id="lap"> Laparoscopic / minimally invasive resection feasible</label>
     <label class="chk"><input type="checkbox" id="ltCand"> Fit transplant candidate (age, fitness, abstinence, psychosocial)</label>
     <label class="chk"><input type="checkbox" id="listed"> Listed / awaiting a graft</label>
+    <label class="chk"><input type="checkbox" id="wait6"> Expected wait for a graft &gt;6 months</label>
+    <label class="chk"><input type="checkbox" id="ldlt"> Suitable living donor available</label>
     <label class="chk"><input type="checkbox" id="ablAcc"> Ablation technically feasible (percutaneous, laparoscopic or open access)</label>
+    <div class="sub">Previous liver-directed treatment</div>
     <label class="chk"><input type="checkbox" id="recur"> Recurrence after a previous hepatectomy</label>
+    <label class="chk"><input type="checkbox" id="ablRec"> Recurrence after a previous ablation</label>
+    <label for="taceFail">Consecutive TACE sessions without objective response</label>
+    <select id="taceFail"><option value="">None / not treated</option><option value="1">1</option><option value="2">2 or more</option></select>
     <div class="sub">Ablation planning: tumour location</div>
     <label class="chk"><input type="checkbox" id="nearVes"> Abutting a vessel &ge;3 mm (heat sink)</label>
     <label class="chk"><input type="checkbox" id="hilum"> In the hilum, near major bile ducts</label>
@@ -161,6 +178,9 @@ footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:v
     </div>
     <label for="pet">PET-CT</label>
     <select id="pet"><option value="">Not done</option><option value="neg">Not avid</option><option value="pos">Avid</option></select>
+    <div class="sub">Transplant after downstaging</div>
+    <label class="chk"><input type="checkbox" id="downst"> Tumour figures above are after downstaging (was beyond transplant criteria)</label>
+    <label class="chk"><input type="checkbox" id="afpDown"> AFP was &gt;1000 but has stayed &le;1000 ng/mL for &ge;3 months</label>
   </div>
 
   <div class="card">
@@ -174,6 +194,8 @@ footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:v
     <label class="chk"><input type="checkbox" id="noDEB"> Drug-eluting beads</label>
     <label class="chk"><input type="checkbox" id="noMWA"> Microwave ablation</label>
     <label class="chk"><input type="checkbox" id="noIRE"> Irreversible electroporation</label>
+    <div class="sub">Systemic therapy</div>
+    <label class="chk"><input type="checkbox" id="sysCI"> Systemic therapy contraindicated</label>
   </div>
 </section>
 
@@ -186,7 +208,7 @@ footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:v
   <div class="card">
     <h2>Every option checked against this patient</h2>
     <div class="legend"><span class="pill pref">Preferred</span><span class="pill rec">Recommended</span><span class="pill con">Option</span><span class="pill cau">Caution</span><span class="pill inv">Investigational</span><span class="pill no">Not suitable</span><span class="pill na">Not indicated</span>
-      <span class="tag unit">UNIT</span><span class="hint" style="margin:0">unit protocol</span><span class="tag add">ADDED</span><span class="hint" style="margin:0">standard practice beyond the topic</span></div>
+      <span class="tag unit">UNIT</span><span class="hint" style="margin:0">unit protocol</span><span class="tag add">ADDED</span><span class="hint" style="margin:0">standard practice beyond the topic</span><span class="tag easl">EASL</span><span class="hint" style="margin:0">EASL 2025 guideline</span></div>
     <table><thead><tr><th>Option</th><th>Status</th><th>Why</th></tr></thead><tbody id="matrix"></tbody></table>
   </div>
 
@@ -204,8 +226,10 @@ footer{max-width:1400px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:v
       <li>Kudo M, Ren Z, Guo Y, et al. Transarterial chemoembolisation combined with lenvatinib plus pembrolizumab versus dual placebo (LEAP-012). Lancet 2025;405:203.</li>
       <li>Sangro B, Kudo M, Erinjeri JP, et al. Durvalumab with or without bevacizumab with transarterial chemoembolisation in hepatocellular carcinoma (EMERALD-1). Lancet 2025;405:216.</li>
       <li>Peng Z, Fan W, Zhu B, et al. Lenvatinib combined with transarterial chemoembolization as first-line treatment for advanced hepatocellular carcinoma (LAUNCH). J Clin Oncol 2023;41:117.</li>
+      <li>European Association for the Study of the Liver. EASL Clinical Practice Guidelines on the management of hepatocellular carcinoma. J Hepatol 2025;82:315&ndash;374.</li>
+      <li>Duvoux C, Roudot-Thoraval F, Decaens T, et al. Liver transplantation for hepatocellular carcinoma: a model including &alpha;-fetoprotein improves the performance of Milan criteria. Gastroenterology 2012;143:986.</li>
     </ol>
-    <p>Decision support only; final choice at the multidisciplinary tumour board. Rules marked UNIT are this unit's protocol and take precedence over the topic where they differ. Items marked ADDED (Milan, macrovascular invasion excluding transplant, Child-Pugh A for resection) are standard practice not covered in the topic. Child-Pugh and original MELD are calculated with their standard formulas.</p>
+    <p>Decision support only; final choice at the multidisciplinary tumour board. Rules marked UNIT are this unit's protocol and take precedence over the topic where they differ. Items marked ADDED (Milan, macrovascular invasion excluding transplant, Child-Pugh A for resection) are standard practice not covered in the topic. Child-Pugh and original MELD are calculated with their standard formulas. Items marked EASL come from the EASL 2025 guideline. Where EASL differs from UpToDate, both are shown and the status follows UpToDate; where EASL differs from a UNIT rule (TARE first for PVTT, PET as a biology marker), the unit rule decides. EASL replaces earlier ADDED items where it covers them (Child-Pugh B and limited resection). The AFP model is the Duvoux score (size &le;3 / 3&ndash;6 / &gt;6 cm: 0 / 1 / 4; nodules &le;3 / &ge;4: 0 / 2; AFP &le;100 / 100&ndash;1000 / &gt;1000: 0 / 2 / 3).</p>
   </div>
 </section>
 </main>
@@ -218,7 +242,7 @@ const val=id=>$id(id).value;
 const on=id=>$id(id).checked;
 const ok=x=>isFinite(x);
 const f=(x,d=1)=>ok(x)?String(+x.toFixed(d)):'&ndash;';
-const U='<span class="tag unit">UNIT</span>', A='<span class="tag add">ADDED</span>';
+const U='<span class="tag unit">UNIT</span>', A='<span class="tag add">ADDED</span>', E='<span class="tag easl">EASL</span>';
 const PILL={pref:'Preferred',rec:'Recommended',con:'Option',cau:'Caution',inv:'Investigational',no:'Not suitable',na:'Not indicated'};
 const RANK={pref:0,rec:1,con:2,cau:3,inv:4,no:5,na:6};
 
@@ -235,8 +259,9 @@ function meld(b,i,c){
 
 function state(){
   const s={};
-  ['n','size','bili','alb','inr','cr','ast','ldh','afp','pivka','plt'].forEach(k=>s[k]=num(k));
-  ['bilobar','morph','l50','puf','noPV','ehs','bil','inacc','overt','hrs','varUntx','tips','sevCom','priorRT','resectable','majorRes','ltCand','listed','ablAcc','noTARE','noSBRT','noHAIC','noDEB','v30','recur','nearVes','hilum','adjOrg','subcap','dome','bilio','pacer','noMWA','noIRE'].forEach(k=>s[k]=on(k));
+  ['n','size','bili','alb','inr','cr','ast','ldh','afp','pivka','plt','age'].forEach(k=>s[k]=num(k));
+  ['bilobar','morph','l50','puf','noPV','ehs','bil','inacc','overt','hrs','varUntx','tips','sevCom','priorRT','resectable','majorRes','ltCand','listed','ablAcc','noTARE','noSBRT','noHAIC','noDEB','v30','recur','nearVes','hilum','adjOrg','subcap','dome','bilio','pacer','noMWA','noIRE','multiSeg','csph','noncirr','masld','major2','lap','wait6','ldlt','ablRec','downst','afpDown','sysCI'].forEach(k=>s[k]=on(k));
+  s.taceFail = val('taceFail')===''?0:+val('taceFail');
   ['asc','he','hbv','pet','maa'].forEach(k=>s[k]=val(k));
   s.vp = val('vp')===''?null:+val('vp');
   s.ecog = val('ecog')===''?NaN:+val('ecog');
@@ -253,6 +278,15 @@ function state(){
   s.unsuit = (s.tumKnown&&!s.within7) || s.morph || s.l50;
   s.biliNormal = ok(s.bili)&&s.bili<=1.2;
   s.bioRisk = (ok(s.pivka)&&s.pivka>400) || s.pet==='pos';
+  s.major = s.major2||s.majorRes;
+  s.afp1000 = ok(s.afp)&&s.afp>1000;
+  s.afpBlock = s.afp1000&&!s.afpDown;
+  s.small2 = s.tumKnown&&s.n===1&&s.size<=2;
+  // AFP model (Duvoux 2012): size, number, AFP
+  s.afpmKnown = s.tumKnown&&ok(s.afp);
+  s.afpm = s.afpmKnown?((s.size<=3?0:s.size<=6?1:4)+(s.n<=3?0:2)+(s.afp<=100?0:s.afp<=1000?2:3)):NaN;
+  // EASL: single tumour at risk of post-ablation recurrence
+  s.radSeg = s.tumKnown&&s.n===1&&s.milan&&(s.size>3||s.nearVes);
   // HAP score
   const hp=[ok(s.alb)&&s.alb<3.6, ok(s.afp)&&s.afp>400, ok(s.bili)&&s.bili>1, ok(s.size)&&s.size>7];
   s.hapKnown = ok(s.alb)&&ok(s.bili)&&ok(s.size);
@@ -277,15 +311,43 @@ function options(s){
     let st,w=[];
     if(!s.resectable){st='na';w=['Not marked technically resectable'];}
     else if(s.ehs){st='no';w=['Extrahepatic spread'];}
-    else if(C!=='A'){st='no';w=['Child-Pugh '+C+': resection needs Child-Pugh A '+A];}
+    else if(C==='C'){st='no';w=['Child-Pugh C: not for resection'];}
+    else if(C==='B'){
+      if(s.major){st='no';w=['<b>Child-Pugh B with a major resection (&gt;2 segments)</b>: absolute contraindication '+E];}
+      else {st='cau';w=['<b>Child-Pugh B, limited resection</b>: not an absolute contraindication if done minimally invasively; weigh against transplant or locoregional therapy '+E];
+        if(!s.lap) w.push('Minimally invasive approach not marked feasible');
+        if(ok(s.meld)&&s.meld>=10) w.push('<b>MELD '+s.meld+' (&ge;10)</b>: limits the success of resection '+U);}
+    }
     else {
       st='rec';w=['Technically resectable, Child-Pugh A'];
-      if(ok(s.meld)&&s.meld>=10){st='cau';w.push('<b>MELD '+s.meld+' (&ge;10)</b>: limits the success of resection '+U);}
+      if(s.noncirr&&s.tumKnown&&s.n===1){st='pref';w=['<b>Single HCC in a non-cirrhotic liver</b>: resection preferred (with or without satellites) '+E];}
+      else if(s.tumKnown&&s.n===1&&s.size>2) w.push('Single tumour &gt;2 cm, preserved function, enough remnant: resection recommended '+E);
+      if(s.csph){
+        if(s.major){st='no';w.unshift('<b>Clinically significant portal hypertension with a major resection (&gt;2 segments)</b>: absolute contraindication '+E);}
+        else {st='cau';w.push('<b>Clinically significant portal hypertension</b>: not an absolute contraindication for a limited, minimally invasive resection; weigh against transplant or locoregional therapy '+E);}
+      }
+      if(st!=='no'&&ok(s.meld)&&s.meld>=10){st='cau';w.push('<b>MELD '+s.meld+' (&ge;10)</b>: limits the success of resection '+U);}
       if(s.pvtt) w.push('Portal vein tumour thrombus (Vp'+s.vp+'): resection selectively, per MDT');
       if(s.majorRes) w.push('Major resection: TACE or TARE before portal vein embolisation can help (see below)');
+      if(s.tumKnown&&s.n>1) w.push('Multiple tumours: no preference between resection and locoregional therapy '+E);
+      if(s.multiSeg&&st!=='no'){if(st==='rec'||st==='pref') st='cau';w.push('<b>Multifocal across several segments</b>: bridging or downstaging first; resect only after a positive test of time '+E);}
     }
-    if(st==='rec'&&s.ablSize) w.push('Small tumour: surgery is still preferred over ablation for a reasonable surgical candidate (better 5-year relapse-free survival and local control)');
-    w.push('Preoperative TACE is not indicated before resection (higher mortality), except before PVE for major resection');
+    if((st==='rec'||st==='pref')&&s.ablSize){
+      if(s.small2&&!s.noncirr){
+        w.push('Solitary &le;2 cm. UpToDate: surgery preferred over ablation (better relapse-free survival and local control)');
+        w.push('Solitary &le;2 cm, compensated cirrhosis: resection (minimally invasive) or ablation, without preference'+(s.major?'; <b>major hepatectomy needed: ablation preferred</b>':'; ablation preferred if a major hepatectomy is needed')+' '+E);
+        if(s.major) st='con';
+      } else if(!s.noncirr) w.push('Small tumour: surgery is still preferred over ablation for a reasonable surgical candidate (better 5-year relapse-free survival and local control)');
+    }
+    if(st!=='no'&&st!=='na'){
+      w.push('Multiparametric assessment (liver function, portal hypertension, extent, remnant volume, performance status, comorbidities): aim for perioperative mortality &lt;3%, morbidity &lt;20% '+E);
+      if(ok(s.age)&&s.age>=70) w.push('Age '+f(s.age,0)+': advanced age is not an absolute contraindication '+E);
+      if(s.masld) w.push('MASLD: assess and optimise metabolic risk factors before surgery (higher perioperative morbidity) '+E);
+      w.push((s.lap?'Laparoscopic / minimally invasive approach':'Use a laparoscopic / minimally invasive approach where feasible (anterolateral, superficial tumours)')+' '+E);
+      if(s.ltCand&&s.tumKnown&&!s.milan) w.push('Do not resect to downstage beyond-Milan HCC into transplant criteria '+E);
+      if(s.downst) w.push('Downstaged after locoregional therapy: consider resection or transplant '+E);
+    }
+    w.push('Preoperative TACE is not indicated before resection (higher mortality), except before PVE for major resection. Neoadjuvant therapy only in prospective studies '+E);
     add('Curative','Resection','',st,w);
   }
   // Transplant
@@ -294,9 +356,20 @@ function options(s){
     const crit = s.within7?'Within up-to-seven ('+f(s.ut7,1)+')':'Beyond up-to-seven ('+f(s.ut7,1)+')';
     if(s.ehs){st='no';w=['Extrahepatic spread'];}
     else if(s.pvtt){st='no';w=['Macrovascular invasion (Vp'+s.vp+') '+A];}
+    else if(s.afpBlock){st='no';w=['<b>AFP '+f(s.afp,0)+' &gt;1000 ng/mL</b>: absolute contraindication regardless of tumour burden '+E,'List only after downstaging, with AFP &le;1000 for at least 3 months '+E];}
+    else if(s.noncirr&&s.tumKnown&&!s.milan){st=s.downst?'cau':'no';w=['<b>Non-cirrhotic liver, beyond Milan</b>: transplant not recommended; exceptions only after a sustained response to non-surgical therapy and a shown transplant benefit '+E];}
     else if(s.within7){
       st=s.ltCand?(s.bioRisk?'cau':(C==='C'?'pref':'rec')):'con';
       w=[crit+(s.milan?'; within Milan':'; beyond Milan')];
+      if(!s.milan) w.push('Within the unit\'s criteria; EASL accepts each centre\'s adopted criteria '+E);
+      if(s.milan&&!s.resectable) w.push('Within Milan and unsuitable for resection: transplant should be considered '+E);
+      if(s.small2) w.push('Solitary &le;2 cm: ablate-and-wait is an option (ablate now, transplant for recurrence) '+E);
+      if(s.downst){w.push('Downstaged to within criteria: transplant should be considered '+E);
+        if(s.afp1000&&s.afpDown) w.push('AFP now &le;1000 for &ge;3 months: can be listed '+E);
+        else if(!ok(s.afp)) w.push('Enter AFP: must be &le;1000 for &ge;3 months before listing '+E);
+        else w.push('AFP '+f(s.afp,0)+': must stay &le;1000 for &ge;3 months before listing '+E);}
+      if(s.wait6) w.push('<b>Wait likely &gt;6 months</b>: bridging locoregional therapy recommended, if liver function allows '+E);
+      if(s.ltCand) w.push(s.ldlt?'Living donor available: LDLT in an experienced centre, with donor&ndash;recipient double equipoise '+E:'Widen graft access: consider LDLT, marginal / DCD grafts and machine perfusion '+E);
       if(s.bioRisk) w.push('<b>Adverse biology</b>: '+[ok(s.pivka)&&s.pivka>400&&'PIVKA-II '+f(s.pivka,0)+' &gt;400',s.pet==='pos'&&'PET-avid'].filter(Boolean).join(', ')+': caution '+U);
       if(C==='C') w.push('<b>Child-Pugh C</b>: transplant is the only treatment that addresses both tumour and liver');
       if(!s.ltCand) w.push('Confirm transplant candidacy (age, fitness, abstinence, psychosocial)');
@@ -305,20 +378,25 @@ function options(s){
       if(s.pet==='pos'){st='no';w=[crit+' and PET-avid: transplant not suitable '+U];}
       else {st=s.ltCand?'con':'na';w=[crit+': downstage with TACE or TARE, then reassess against criteria',s.unsuit&&s.l50?'Very large burden: downstaging less likely':''];
         if(ok(s.pivka)&&s.pivka>400) w.push('PIVKA-II &gt;400: adverse biology '+U);}
+      w.push('Downstage to within Milan before transplant; no single locoregional method is preferred; systemic therapy as downstaging lacks evidence; patients who do not downstage are poor candidates '+E);
+      if(s.resectable) w.push('Do not use resection as the downstaging step '+E);
     }
+    if(st!=='no'&&ok(s.afpm)) w.push('AFP model score '+s.afpm+(s.afpm>2?' (&gt;2: high risk; 5-year recurrence about 50% vs 9%)':' (&le;2: low risk)')+'; EASL names the AFP model and Metroticket 2.0 as the best post-transplant predictors '+E);
+    if(s.pet) w.push('PET-CT is used here as a unit biology marker; EASL does not recommend FDG or choline PET-CT for staging '+E);
     add('Curative','Liver transplant','up-to-seven '+U,st,w);
   }
   // Ablation
   {
     let st,w=[];
-    const surgFirst = s.resectable&&C==='A'&&!(ok(s.meld)&&s.meld>=10);
+    const surgFirst = s.resectable&&C==='A'&&!(ok(s.meld)&&s.meld>=10)&&!(s.csph&&s.major)&&!(s.small2&&s.major);
     if(s.ehs){st='no';w=['Extrahepatic spread'];}
     else if(C==='C'){
       if(s.ablSize&&(s.ltCand||s.listed)&&s.within7){st='con';w=['Child-Pugh C: only as a bridge while awaiting transplant'];}
       else {st='no';w=['Child-Pugh C: best supportive care unless a transplant candidate'];}
     }
     else if(s.tumKnown&&sz>5){st='no';w=['Tumour &gt;5 cm: cannot be reliably destroyed by RFA / MWA'];}
-    else if(s.tumKnown&&sz>3){st='na';w=['Tumour 3&ndash;5 cm: TACE + ablation (see Arterial), or TARE / SBRT','Alternatively TACE or TARE first, then ablate if size and vascularity fall'];}
+    else if(s.tumKnown&&sz>3){st='na';w=['Tumour 3&ndash;5 cm: TACE + ablation (see Arterial), or TARE / SBRT','Alternatively TACE or TARE first, then ablate if size and vascularity fall'];
+      if(s.radSeg) w.push('Single tumour within Milan, &gt;3 cm: radiation segmentectomy or SBRT can replace ablation (high risk of post-ablation recurrence) '+E);}
     else if(s.tumKnown&&s.n>3){st='na';w=['More than 3 tumours: beyond ablation'];}
     else if(s.ablSize){
       st = s.n<=2?'pref':'rec';
@@ -327,10 +405,12 @@ function options(s){
       if(!s.ablAcc){st='cau';w.unshift('Access not confirmed feasible');}
       if(s.adjOrg) w.push('Next to diaphragm / gallbladder / bowel: laparoscopic or open approach, or hydrodissection, instead of percutaneous');
       if(s.subcap) w.push('Subcapsular: needle-track seeding reported; can be done in selected patients');
-      if(surgFirst&&st!=='cau'){st='con';w.unshift('Resectable, Child-Pugh A: resection preferred over ablation');}
+      if(surgFirst&&st!=='cau'){st='con';w.unshift(s.small2?'Resectable, Child-Pugh A. UpToDate: resection preferred over ablation; EASL: no preference for solitary &le;2 cm '+E:'Resectable, Child-Pugh A: resection preferred over ablation');}
+      if(s.small2&&s.major) w.unshift('<b>Solitary &le;2 cm needing a major hepatectomy</b>: ablation preferred over resection '+E);
+      if(s.radSeg&&s.nearVes) w.push('Touching a large vessel: radiation segmentectomy or SBRT can replace ablation '+E);
       if(s.recur) w.push('Recurrence after hepatectomy: percutaneous ablation is an effective alternative to repeat hepatectomy');
       if(s.listed) w.push('Bridging therapy while awaiting transplant');
-      w.push(s.noMWA?'RFA (MWA not available here)':'RFA or MWA (MWA: multiple simultaneous ablations, faster, less heat sink; preferred at many centres)');
+      w.push(s.noMWA?'RFA (MWA not available here)':'RFA or MWA. UpToDate: MWA (multiple simultaneous ablations, faster, less heat sink) preferred at many centres; EASL: neither technique preferred '+E);
       w.push('Aim for an ablative margin of &ge;5 mm; percutaneous route for accessible tumours &le;3 cm');
     }
     else {st='na';w=['Enter tumour number and size'];}
@@ -369,6 +449,7 @@ function options(s){
   {
     let st,w=[];
     if(!taceOK){st='no';w=['<b>Contraindicated</b>: '+s.taceAbs.join(', ')];}
+    else if(s.taceFail>=2&&(C==='A'||s.cps<=7)){st='no';w=['<b>No response after 2 consecutive TACE sessions, liver function preserved</b>: TACE-refractory; switch to other therapy '+E];}
     else if(s.unsuit){st='cau';w=['<b>TACE-unsuitable burden</b>: '+[s.tumKnown&&!s.within7&&'beyond up-to-seven'+(s.bilobar?' with bilobar disease':''),s.morph&&'unsuitable morphology',s.l50&&'&gt;50% of liver'].filter(Boolean).join(', ')+'; systemic therapy usually preferred'];}
     else {
       st='rec';w=['Liver-limited, Child-Pugh '+C+s.cps+', burden within TACE limits'];
@@ -377,17 +458,20 @@ function options(s){
       if(s.vp===1||s.vp===2) {w.push('Segmental PVTT (Vp'+s.vp+'): may tolerate if portal flow preserved on one side'+(s.puf?'':' (<b>not confirmed</b>)')); if(!s.puf) st='cau';}
       if(s.listed) w.push('Bridging while on the waiting list');
       if(s.tumKnown&&!s.within7&&!s.pvtt) w.push('Downstaging to transplant criteria');
+      if(!s.morph&&!s.l50&&(!s.pvtt||s.puf)) w.push('Selective approach possible (limited size and number, not infiltrative, portal flow preserved): TACE / TAE preferred over systemic therapy '+E);
+      if(s.taceFail===1){st='cau';w.unshift('<b>One TACE without objective response</b>: consider other therapies now; switch after a second failure '+E);}
     }
     if(taceOK&&s.taceRel.length){w.push('Relative contraindications: '+s.taceRel.join('; ')); if(st==='rec') st='cau';}
-    if(taceOK) w.push(s.noDEB?'DEB not available: conventional TACE (doxorubicin &plusmn; cisplatin / mitomycin with lipiodol)':'<b>DEB-TACE preferred</b> over conventional TACE (fewer hepatobiliary adverse events)');
-    if(taceOK&&s.hapKnown) w.push('HAP score '+s.hap+' (group '+s.hapGrp+'): median survival after TACE '+['27.6','18.5','9','3.6','3.6'][s.hap]+' months');
-    add('Arterial','TACE','DEB-TACE preferred',st,w);
+    if(taceOK) w.push(s.noDEB?'DEB not available: conventional TACE (doxorubicin &plusmn; cisplatin / mitomycin with lipiodol); EASL: equivalent to DEB-TACE '+E:'UpToDate: DEB-TACE preferred (fewer hepatobiliary adverse events); EASL: DEB-TACE and conventional TACE are equivalent '+E);
+    if(taceOK&&s.hapKnown) w.push('HAP score '+s.hap+' (group '+s.hapGrp+'): median survival after TACE '+['27.6','18.5','9','3.6','3.6'][s.hap]+' months. Do not use prognostic scores to choose between embolisation and systemic therapy '+E);
+    add('Arterial','TACE','DEB-TACE or conventional',st,w);
     s._taceSt=st;
   }
   // TACE + ablation
   {
     let st='na',w=[];
-    if(taceOK&&!s.unsuit&&s.tumKnown&&sz>=3&&sz<=5&&s.n<=3){st='pref';w=['<b>Intermediate size (3&ndash;5 cm)</b>: TACE + RFA / MWA suggested over either alone','Network meta-analysis: best median survival (33 vs 18 months with TACE alone)'];
+    if(taceOK&&s.taceFail>=2&&(C==='A'||s.cps<=7)){st='no';w=['TACE-refractory '+E];}
+    else if(taceOK&&!s.unsuit&&s.tumKnown&&sz>=3&&sz<=5&&s.n<=3){st='pref';w=['<b>Intermediate size (3&ndash;5 cm)</b>: TACE + RFA / MWA suggested over either alone','Network meta-analysis: best median survival (33 vs 18 months with TACE alone)'];
       if(!s.ablAcc){st='cau';w.push('Ablation access not confirmed');}
       if(s.taceRel.length) st='cau';}
     else if(taceOK&&s.tumKnown&&sz>2&&sz<3&&s.n<=3){st='con';w=['Tumour 2&ndash;3 cm: many centres prefer TACE + ablation over TACE alone'];}
@@ -400,8 +484,8 @@ function options(s){
     if(s.noTARE){st='na';w=['Not available at this centre'];}
     else if(s.tareAbs.length){st='no';w=['<b>Not suitable</b>: '+s.tareAbs.join(', ')];}
     else if(s.ehs){st='no';w=['Extrahepatic spread: systemic therapy'];}
-    else if((s.vp===2||s.vp===3)&&s.biliNormal){st='pref';w=['<b>Segmental or lobar PVTT with normal bilirubin</b>: TARE is the first option '+U,'Portal vein thrombus is not a contraindication to TARE (microvascular, not macrovascular occlusion)'];}
-    else if(s.vp===1&&s.biliNormal){st='rec';w=['Vp1 PVTT with normal bilirubin: TARE first '+U];}
+    else if((s.vp===2||s.vp===3)&&s.biliNormal){st='pref';w=['<b>Segmental or lobar PVTT with normal bilirubin</b>: TARE is the first option '+U,'Portal vein thrombus is not a contraindication to TARE (microvascular, not macrovascular occlusion)','EASL differs: SIRT is not recommended as an alternative to systemic therapy for segmental or lobar portal vein invasion (strong); the unit rule decides here '+E];}
+    else if(s.vp===1&&s.biliNormal){st='rec';w=['Vp1 PVTT with normal bilirubin: TARE first '+U,'EASL differs: systemic therapy rather than SIRT for portal vein invasion '+E];}
     else if(s.pvtt){
       st=s.vp===4?'con':'rec';
       w=[s.vp===4?'Main portal vein (Vp4): TARE is possible, but systemic therapy is usually preferred':'PVTT: TARE preferred over TACE'];
@@ -410,7 +494,10 @@ function options(s){
     else {
       st='con';w=['Alternative to TACE: lower toxicity, often a single session'];
       if(s.tumKnown&&s.n===1&&sz<=8&&C==='A'&&ok(s.ecog)&&s.ecog<=1){st='rec';w.unshift('<b>Solitary &le;8 cm, Child-Pugh A, ECOG 0&ndash;1</b>: segmental TARE (radiation segmentectomy); LEGACY ORR 72%, 3-year OS 87%');}
-      if(s.unsuit) w.push('Large burden: TARE did not beat sorafenib in trials; systemic therapy usually preferred');
+      if(s.radSeg) w.push('Single tumour within Milan at risk of post-ablation recurrence (&gt;3 cm or touching a large vessel): radiation segmentectomy can replace ablation '+E);
+      if(s.tumKnown&&s.n===1&&(!s.thermOK||s.ablRec)) w.push('Single tumour unsuitable for ablation'+(s.ablRec?' or recurrent after ablation':'')+': SIRT is an alternative to TACE, especially to bridge to transplant or enable resection '+E);
+      if(s.unsuit){st=s.sysCI?'con':'cau';w.push('Large burden: TARE did not beat sorafenib in trials; systemic therapy usually preferred');
+        w.push(s.sysCI?'Systemic therapy contraindicated: SIRT acceptable if a lobar approach is possible '+E:'Intermediate stage unfit for TACE: SIRT is not an alternative to systemic therapy unless systemic therapy is contraindicated '+E);}
     }
     if(st!=='no'&&st!=='na'){
       if(C==='B'&&s.pvtt){w.push('<b>Child-Pugh B with PVTT</b>: median survival 2.6 months after TARE'); if(st==='pref'||st==='rec') st='cau';}
@@ -430,9 +517,10 @@ function options(s){
     let st='na',w=[];
     if(s.pvtt&&s.puf&&!s.ehs&&C!=='C'){st='con';w=['PVTT with preserved one-sided portal flow: the one setting where TACE + RT is used','More toxicity (bilirubin, ALT rise, gastroduodenal ulcer)'];}
     else w=['Reserved for PVTT with preserved one-sided portal flow (toxicity)'];
+    w.push('In TACE candidates, EBRT + TACE is not recommended over TACE alone (insufficient Western evidence) '+E);
     add('Arterial','TACE + radiotherapy','',st,w);
   }
-  add('Arterial','Bland embolisation','','cau',['No survival advantage shown alone; TACE or TARE preferred']);
+  add('Arterial','Bland embolisation (TAE)','','cau',['UpToDate: no survival advantage shown alone; TACE or TARE preferred','EASL: bland TAE is an alternative to conventional or DEB-TACE (strong, LoE 1) '+E]);
 
   /* ---------- RADIATION ---------- */
   {
@@ -449,7 +537,9 @@ function options(s){
       if(s.thermOK&&st==='con') w.push('Tumour &le;3 cm suitable for ablation: RFA / MWA suggested over SBRT');
       if(s.ablSize&&s.thermRisk){st='rec';w.unshift('Small tumour where thermal ablation is unsafe (vessel / hilum): SBRT is a good alternative');}
       if(sz>=3) w.push('Local control better for lesions &lt;3 cm');
-      if(s.pvtt) w.push('SBRT is an option for PVTT');
+      if(s.pvtt) w.push('SBRT is an option for PVTT. EASL: EBRT is not an alternative to immunotherapy combinations for segmental / lobar portal vein invasion '+E);
+      if(s.radSeg) w.push('Single tumour within Milan at risk of post-ablation recurrence (&gt;3 cm or touching a large vessel): SBRT can replace ablation '+E);
+      if(s.tumKnown&&s.n===1&&(!s.thermOK||s.ablRec)) w.push('Single unresectable tumour unsuitable for ablation'+(s.ablRec?' or recurrent after ablation':'')+': alternative to TACE, best when TACE risk is high '+E);
       if(s.listed) w.push('Used as bridging at some centres');
     }
     if(s.priorRT&&st!=='no'&&st!=='na') w.push('<b>Prior liver RT</b>: reirradiation only at a tertiary centre');
@@ -459,7 +549,7 @@ function options(s){
   /* ---------- LARGE BURDEN / PVTT ---------- */
   const largeOrPV = s.unsuit || s.majorPV;
   add('Large burden / PVTT','HAIC','hepatic arterial infusion chemotherapy',s.noHAIC?'na':(largeOrPV&&!s.ehs&&C!=='C'?'con':'na'),[s.noHAIC?'No local expertise':largeOrPV?'Large burden or PVTT: alternative where expertise exists (&plusmn; sorafenib); not preferred over systemic therapy':'For large burden or PVTT']);
-  add('Large burden / PVTT','Lenvatinib + TACE','LAUNCH',largeOrPV&&!s.ehs&&C==='A'?'con':'na',[largeOrPV?'Large burden or major PVTT: OS 17.8 vs 11.5 months vs lenvatinib alone, more toxicity':'For large burden or PVTT','Trial almost entirely Chinese, HBV-related HCC: applicability uncertain']);
+  add('Large burden / PVTT','Lenvatinib + TACE','LAUNCH',largeOrPV&&!s.ehs&&C==='A'?(s.majorPV?'con':'cau'):'na',[largeOrPV?'Large burden or major PVTT: OS 17.8 vs 11.5 months vs lenvatinib alone, more toxicity':'For large burden or PVTT','Trial almost entirely Chinese, HBV-related HCC: applicability uncertain','EASL: in intermediate stage with large burden, TACE / TAE or SIRT should not be combined with TKIs (strong) '+E]);
 
   /* ---------- SYSTEMIC ---------- */
   {
@@ -468,18 +558,21 @@ function options(s){
     else if(s.ehs){st='pref';w=['Extrahepatic spread: systemic therapy'];}
     else if(s.vp===4){st='pref';w=['Main portal vein (Vp4): systemic therapy preferred over locoregional alone'];}
     else if(s.vp===3&&!(s._tareSt==='pref')){st='pref';w=['Lobar PVTT (Vp3) with TARE not suitable: systemic therapy preferred'];}
+    else if(s.taceFail>=2&&(C==='A'||s.cps<=7)){st='pref';w=['<b>TACE-refractory</b> (no response after 2 sessions, liver function preserved): switch to other therapy, usually systemic '+E];}
     else if(s.unsuit){st='pref';w=['Large / TACE-unsuitable burden: immunotherapy-based regimen or lenvatinib preferred'];}
     else if(s.pvtt){st='con';w=['PVTT Vp'+s.vp+': locoregional or systemic both acceptable; decide at tumour board'];}
     else {st='na';w=['Liver-directed therapy preferred for liver-limited disease when suitable','Use at progression or when locoregional therapy fails'];}
-    if(st!=='na'&&st!=='no') w.push('Choose the regimen with the <a href="/tools/hcc-systemic-therapy.html">systemic therapy tool</a>');
+    if(s.pvtt&&s.vp<=3&&st!=='no') w.push('EASL: for segmental or lobar portal vein invasion, systemic therapy rather than SIRT or EBRT'+(s._tareSt==='pref'?' (the unit rule puts TARE first)':'')+' '+E);
+    if(C==='B'&&st!=='no'&&st!=='na'){if(s.cps>=9){st='cau';w.push('<b>Child-Pugh B'+s.cps+'</b>: not routinely outside a trial; EASL allows systemic therapy only in selected Child-Pugh 7&ndash;8 '+E);} else w.push('Child-Pugh B'+s.cps+': may be considered in carefully selected patients '+E);}
+    if(st!=='na'&&st!=='no') w.push('Choose the regimen with the <a href="/tools/hcc-systemic-therapy.html">systemic therapy tool</a>'+(C==='A'?'. Child-Pugh A, ECOG 0&ndash;1: a combination with a PD-1 / PD-L1 inhibitor; choice not influenced by aetiology '+E:''));
     add('Systemic','Systemic therapy','see systemic therapy tool',st,w);
   }
   // combinations
   {
     const elig = taceOK&&!s.unsuit&&C==='A';
-    add('TACE + systemic (trials)','TACE + tremelimumab + durvalumab','EMERALD-3',elig?'inv':'na',[elig?'Child-Pugh A, TACE-eligible: 2-year OS 65% vs 58%, PFS 30% vs 20% vs TACE alone':'Trial population: Child-Pugh A, TACE-eligible','Still investigational; grade 3&ndash;4 toxicity 64% vs 28%']);
+    add('TACE + systemic (trials)','TACE + tremelimumab + durvalumab','EMERALD-3',elig?'inv':'na',[elig?'Child-Pugh A, TACE-eligible: 2-year OS 65% vs 58%, PFS 30% vs 20% vs TACE alone':'Trial population: Child-Pugh A, TACE-eligible','Still investigational; grade 3&ndash;4 toxicity 64% vs 28%','EASL: insufficient evidence to recommend TACE with checkpoint inhibitors '+E]);
     add('TACE + systemic (trials)','TACE + lenvatinib + pembrolizumab / + durvalumab + bevacizumab','LEAP-012, EMERALD-1',elig?'inv':'na',['Better PFS, more toxicity; OS immature','Not clearly better than TACE followed by systemic therapy at progression']);
-    add('TACE + systemic (trials)','TACE + sorafenib / lenvatinib alone; TACE + durvalumab alone','','no',['No OS benefit in randomised trials']);
+    add('TACE + systemic (trials)','TACE + sorafenib / lenvatinib alone; TACE + durvalumab alone','','no',['No OS benefit in randomised trials','EASL: do not combine TACE / TAE or SIRT with TKIs '+E]);
   }
   // supportive
   {
@@ -505,6 +598,8 @@ function renderTiles(s){
   if(s.vp!==null) h+=tile('Portal vein',s.vp===0?'No PVTT':'Vp'+s.vp,s.vp===0?'':s.vp>=3?'Major: TACE contraindicated':'Segmental',s.vp>=3?'bad':s.vp>=1?'warn':'ok');
   if(ok(s.bili)) h+=tile('Bilirubin',f(s.bili)+' mg/dL',s.bili>2?'&gt;2: no TARE '+U+', TACE relative':s.biliNormal?'Normal':'Raised, &le;2',s.bili>2?'bad':s.biliNormal?'ok':'warn');
   if(s.hapKnown) h+=tile('HAP score',s.hap+' ('+s.hapGrp+')','Median survival after TACE '+['27.6','18.5','9','3.6','3.6'][s.hap]+' mo',s.hap>=2?'bad':s.hap===1?'warn':'ok');
+  if(ok(s.afp)) h+=tile('AFP',f(s.afp,0)+' ng/mL',s.afp1000?(s.afpDown?'Now &le;1000 for &ge;3 months':'&gt;1000: no transplant '+E):'&le;1000',s.afp1000&&!s.afpDown?'bad':s.afp>100?'warn':'ok');
+  if(ok(s.afpm)) h+=tile('AFP model',s.afpm,s.afpm>2?'&gt;2: high post-transplant recurrence risk':'&le;2: low risk',s.afpm>2?'bad':'ok');
   if(ok(s.pivka)||s.pet) h+=tile('Biology',s.bioRisk?'Adverse':'Favourable',[ok(s.pivka)&&'PIVKA-II '+f(s.pivka,0)+(s.pivka>400?' &gt;400':''),s.pet==='pos'?'PET-avid':s.pet==='neg'?'PET not avid':''].filter(Boolean).join(' &middot; '),s.bioRisk?'bad':'ok');
   $id('tiles').innerHTML=h;
 }
@@ -515,7 +610,7 @@ function renderBanner(s,R){
   let cls='b-g',h,p;
   if(s.ehs){cls='b-r';h='Not liver-limited: extrahepatic spread';p='Systemic therapy. Use the <a href="/tools/hcc-systemic-therapy.html">systemic therapy tool</a>.';}
   else if(s.cls==='C'){cls='b-r';h='Child-Pugh C';p=s.within7&&!s.pvtt?'Within up-to-seven: transplant evaluation; locoregional therapy is contraindicated.':'Locoregional and systemic therapy contraindicated; supportive care.';}
-  else if(s.majorPV){cls='b-a';h='Major portal vein tumour thrombus (Vp'+s.vp+')';p=(s.vp===3&&s.biliNormal&&!s.noTARE)?'Unit protocol: TARE first for lobar PVTT with normal bilirubin.':'Systemic therapy usually preferred; TARE, SBRT, HAIC or lenvatinib + TACE are alternatives.';}
+  else if(s.majorPV){cls='b-a';h='Major portal vein tumour thrombus (Vp'+s.vp+')';p=(s.vp===3&&s.biliNormal&&!s.noTARE)?'Unit protocol: TARE first for lobar PVTT with normal bilirubin. EASL prefers systemic therapy here.':'Systemic therapy usually preferred; TARE, SBRT, HAIC or lenvatinib + TACE are alternatives.';}
   else if(s.unsuit){cls='b-a';h='Large / TACE-unsuitable intrahepatic burden';p='Systemic therapy usually preferred; HAIC or lenvatinib + TACE are alternatives. Downstaging may be possible.';}
   else if(s.within7&&(s.resectable||s.ltCand||s.thermOK)){h='Potentially curable liver-limited HCC';p='Check resection, transplant and ablation first; locoregional therapy as bridge or alternative.';}
   else {cls='b-b';h='Liver-limited HCC for liver-directed therapy';p='TACE, TARE or SBRT, chosen on size, portal vein, liver function and local expertise.';}
@@ -539,6 +634,8 @@ function renderBanner(s,R){
       const cc=R.filter(r=>(r.g==='Curative'||r.n.indexOf('Thermal')===0)&&r.st==='cau'&&!(s.thermRisk&&r.n.indexOf('Thermal')===0)).map(r=>r.n.replace(/ \(.*\)/,'').toLowerCase());
       if(cc.length) d+='. Curative option'+(cc.length>1?'s':'')+' with caution: '+cc.join(', ')+' (tumour board)';}
   }
+  if(d&&best&&best.n.indexOf('TARE')===0&&s.pvtt&&s.vp<=3) d+='. EASL differs: systemic therapy preferred for segmental / lobar portal vein invasion';
+  if(d&&s.afpBlock&&s.ltCand) d+='. Transplant blocked: AFP &gt;1000 (EASL)';
   if(d){$id('decide').classList.remove('hide');$id('decideTxt').innerHTML=d;} else $id('decide').classList.add('hide');
 }
 
@@ -550,6 +647,9 @@ function renderPre(s){
   L.push('<b>TACE</b>: superselective where possible; bilobar disease treated in two sessions about 4 weeks apart; never whole-liver. IV antibiotics and antiemetics before; hydration about 3 L / 24 h, analgesia, antiemetics and liver tests after; most go home within 48 h.');
   if(!s.noTARE) L.push('<b>TARE</b>: angiography with coil embolisation of variant GI vessels and Tc-99m MAA lung-shunt study first. Ursodeoxycholic acid + low-dose methylprednisolone for 2 months cut radiation liver injury in one series.');
   L.push('<b>Underlying liver disease</b>: antivirals for HBV / HCV, hepatitis A and B vaccination, variceal surveillance.');
+  L.push('<b>Staging</b> '+E+': multiphase CT or MRI (no preference); gadoxetic-acid MRI suggested before curative treatment; AFP at diagnosis; BCLC stage.'+(s.noncirr?' <b>Non-cirrhotic liver</b>: confirm by biopsy (non-invasive criteria apply only to cirrhosis, chronic HBV or prior HCC).':''));
+  if(s.pet) L.push('<b>PET-CT</b>: used here as a unit biology marker '+U+'; EASL does not recommend FDG / choline PET-CT for staging '+E+'.');
+  if(s.ltCand||s.listed) L.push('<b>Waiting list</b> '+E+': priority should include tumour burden, AFP, waiting time and response to treatment; AFP &gt;1000 blocks listing until &le;1000 for &ge;3 months.');
   $id('pre').innerHTML='<ul class="plain">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
 }
 function renderFU(s){
@@ -559,7 +659,9 @@ function renderFU(s){
     '<b>After TARE</b>: first imaging at about 3 months (necrosis appears around 30 days, shrinkage around 120). Few data on repeat TARE; a second treatment raises the risk of fatal liver injury.',
     '<b>After SBRT</b>: response can be delayed; use the LI-RADS radiation-specific criteria.',
     '<b>After ablation (or resection)</b>: imaging and AFP (if raised) every 3&ndash;6 months for 2 years, then every 6 months. The ablation zone is normally larger than the tumour; a thin enhancing rim in the first 3&ndash;6 months is expected. An eccentric, nodular, arterially enhancing focus with washout means residual tumour. Distant recurrence (75% at 5 years) is far commoner than local.',
-    '<b>Failure of local therapy</b>: with effective systemic options, a risky repeat procedure in a borderline liver may not be the best choice; move to systemic therapy.'];
+    '<b>Failure of local therapy</b>: with effective systemic options, a risky repeat procedure in a borderline liver may not be the best choice; move to systemic therapy.',
+    '<b>TACE refractoriness</b> '+E+': no objective response after 1&ndash;2 consecutive TACE sessions with preserved liver function: switch to other therapies.',
+    '<b>No adjuvant therapy</b> after resection or ablation '+E+'. Successful downstaging after locoregional therapy: reconsider resection or transplant.'];
   $id('fu').innerHTML='<ul class="plain">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
 }
 
