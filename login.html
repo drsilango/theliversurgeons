@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sign in | The Liver Surgeons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f1f2e;--muted:#536271;--line:#e3e8ec;--bg:#ffffff;--soft:#f3f6f8;--teal:#0f6e66;--teal-soft:#e4f1ef;--warm:#b4471c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--soft);line-height:1.55;min-height:100vh;display:grid;place-items:center;padding:24px}
+.card{width:100%;max-width:400px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:36px 32px 30px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Manrope,sans-serif;font-weight:800;font-size:19px;letter-spacing:-.01em}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--teal);display:grid;place-items:center}
+.kicker{margin-top:28px;font-size:13px;font-weight:600;color:var(--warm)}
+h1{font-family:Manrope,sans-serif;font-weight:800;font-size:26px;letter-spacing:-.02em;margin:4px 0 8px}
+p.sub{font-size:15px;color:var(--muted)}
+label{display:block;margin-top:24px;font-size:14px;font-weight:600}
+.field{position:relative;margin-top:8px}
+input{width:100%;height:50px;padding:0 84px 0 16px;border:1px solid #cdd6dd;border-radius:10px;font:400 16px Inter,sans-serif;color:var(--ink);background:#fff}
+input:focus{outline:2px solid var(--teal);outline-offset:1px}
+input[aria-invalid="true"]{border-color:var(--warm)}
+.show{position:absolute;right:6px;top:6px;height:38px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:600 13px Inter,sans-serif;cursor:pointer}
+.show:hover{background:var(--soft);color:var(--ink)}
+.remember{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;font-weight:500;color:var(--muted)}
+.remember input{width:18px;height:18px;padding:0;accent-color:var(--teal)}
+.err{min-height:22px;margin-top:10px;font-size:14px;font-weight:500;color:var(--warm)}
+button.go{width:100%;height:50px;margin-top:6px;border:0;border-radius:10px;background:var(--teal);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer}
+button.go:hover{background:#0c5c55}
+button.go:disabled{opacity:.6;cursor:default}
+.foot{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.foot a{color:var(--teal)}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>The Liver Surgeons</div>
+  <div class="kicker">Liver Transplant Unit | Royal Care, Coimbatore</div>
+  <h1>Team sign in</h1>
+  <p class="sub">The clinical tools are for members of the liver transplant team. Enter the team passcode to continue.</p>
+  <form id="f" novalidate>
+    <label for="pc">Team passcode</label>
+    <div class="field">
+      <input id="pc" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required aria-describedby="err">
+      <button class="show" type="button" id="show" aria-controls="pc">Show</button>
+    </div>
+    <label class="remember"><input type="checkbox" id="rem" checked> Keep me signed in on this device</label>
+    <div class="err" id="err" role="alert"></div>
+    <button class="go" type="submit" id="go">Sign in</button>
+  </form>
+  <div class="foot">Don't have the passcode? Ask Dr. Ilango Sethu. Patients and referring doctors, please visit <a href="https://livertransplantdr.com">livertransplantdr.com</a>.</div>
+</main>
+<script>
+(function () {
+  var G = window.TLS_GATE, f = document.getElementById('f'), pc = document.getElementById('pc'),
+      err = document.getElementById('err'), go = document.getElementById('go'), rem = document.getElementById('rem');
+  function next() {
+    var n = new URLSearchParams(location.search).get('next') || '/';
+    return (n.charAt(0) === '/' && n.charAt(1) !== '/') ? n : '/';
+  }
+  if (G && G.ok()) { location.replace(next()); return; }
+  document.getElementById('show').onclick = function () {
+    var hidden = pc.type === 'password'; pc.type = hidden ? 'text' : 'password';
+    this.textContent = hidden ? 'Hide' : 'Show'; pc.focus();
+  };
+  pc.addEventListener('input', function () { err.textContent = ''; pc.removeAttribute('aria-invalid'); });
+  async function sha(s) {
+    var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+  }
+  f.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var v = pc.value.trim();
+    if (!v) { err.textContent = 'Enter the team passcode.'; pc.focus(); return; }
+    go.disabled = true;
+    var h = await sha('theliversurgeons|' + v);
+    if (h === G.hash) {
+      try { (rem.checked ? localStorage : sessionStorage).setItem(G.key, h); } catch (x) {}
+      location.replace(next());
+    } else {
+      go.disabled = false;
+      err.textContent = 'That passcode is not right. Please try again.';
+      pc.setAttribute('aria-invalid', 'true'); pc.select();
+    }
+  });
+  pc.focus();
+})();
+</script>
+</body>
+</html>

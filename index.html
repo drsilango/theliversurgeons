@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/gate.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Liver Surgeons | Team Tools - Liver Transplant Unit, Royal Care Coimbatore</title>
@@ -66,7 +67,7 @@ footer{padding:22px 0;font-size:13px;color:var(--muted)}
 <header>
   <div class="wrap nav">
     <a class="brand" href="/"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>The Liver Surgeons</a>
-    <nav><a href="#tools">Tools</a><a href="#team">Team</a><a href="#contact">Contact</a></nav>
+    <nav><a href="#tools">Tools</a><a href="#team">Team</a><a href="#contact">Contact</a><a href="/login.html" onclick="TLS_GATE.signOut();return false">Sign out</a></nav>
   </div>
 </header>
 
@@ -113,7 +114,7 @@ footer{padding:22px 0;font-size:13px;color:var(--muted)}
   </section>
 </main>
 
-<footer><div class="wrap">&copy; 2026 The Liver Surgeons, Coimbatore</div></footer>
+<footer><div class="wrap">&copy; 2026 The Liver Surgeons, Coimbatore | <a href="/login.html" onclick="TLS_GATE.signOut();return false" style="color:inherit">Sign out</a></div></footer>
 
 <script>
 var TOOLS = [
